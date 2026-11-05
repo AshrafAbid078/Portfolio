@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "@/styles/globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AccentProvider } from "@/components/accent-provider";
+import { GlobalSpotlight } from "@/components/ui/global-spotlight";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -53,7 +54,10 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AccentProvider>{children}</AccentProvider>
+          <AccentProvider>
+            <GlobalSpotlight />
+            {children}
+          </AccentProvider>
         </ThemeProvider>
       </body>
     </html>

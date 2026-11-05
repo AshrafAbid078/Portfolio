@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Chip } from "@/components/ui/chip";
 import { Card } from "@/components/ui/card";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { Input, Textarea, Label, FieldError } from "@/components/ui/form";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -203,8 +204,8 @@ export default function StyleguidePage() {
                   <h4 className="text-sm font-semibold uppercase tracking-wider text-text-muted mb-4 font-mono">
                     {"// FEATURED PROJECT CARD (HYBRID SPEC)"}
                   </h4>
-                  <Card hoverable className="max-w-xl border-border hover:border-accent/40 hover:shadow-soft transition-all">
-                    <div className="aspect-[16/10] bg-bg-subtle rounded-chip mb-5 border border-border flex items-center justify-center font-mono text-xs text-text-muted relative overflow-hidden">
+                  <SpotlightCard className="max-w-xl">
+                    <div className="aspect-[16/10] bg-bg-subtle rounded-chip mb-5 border border-border flex items-center justify-center font-mono text-xs text-text-muted relative overflow-hidden group-hover:scale-[1.01] transition-transform duration-300">
                       <div className="absolute inset-0 bg-gradient-to-tr from-accent/5 to-transparent pointer-events-none" />
                       [16:10 Screenshot / Interactive Architecture Diagram]
                     </div>
@@ -243,10 +244,10 @@ export default function StyleguidePage() {
                         </Button>
                       </div>
                       <Button variant="link" size="sm">
-                        Case Study <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                        Case Study <ArrowRight className="w-3.5 h-3.5 ml-1 group-hover:translate-x-1 transition-transform" />
                       </Button>
                     </div>
-                  </Card>
+                  </SpotlightCard>
                 </div>
               </div>
             </TabContent>
