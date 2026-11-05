@@ -22,3 +22,4 @@ export async function GET() {
   // Fallback to home page or custom friendly response if resume is not uploaded
   redirect("/#about");
 }
+

@@ -106,3 +106,4 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ initialProjects }) =
     </div>
   );
 };
+

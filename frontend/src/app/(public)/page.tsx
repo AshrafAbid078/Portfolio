@@ -26,6 +26,13 @@ import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { ProjectCard } from "@/components/projects/project-card";
 import { DemoFrame } from "@/components/demos/demo-frame";
 import { ContactForm } from "@/components/home/contact-form";
+import {
+  GithubIcon,
+  LinkedinIcon,
+  FacebookIcon,
+  XTwitterIcon,
+  getSocialIcon,
+} from "@/components/ui/social-icons";
 
 type PublicHomeResponse = components["schemas"]["PublicHomeResponse"];
 
@@ -75,6 +82,16 @@ export default async function HomePage() {
   const demos = homeData?.demos || [];
   const testimonials = homeData?.testimonials || [];
   const latestPosts = homeData?.latest_posts || [];
+
+  const socialLinks =
+    site?.social_links && site.social_links.length > 0
+      ? site.social_links
+      : [
+          { id: "1", platform: "github", url: "https://github.com/AshrafAbid078", sort_order: 1 },
+          { id: "2", platform: "linkedin", url: "https://linkedin.com", sort_order: 2 },
+          { id: "3", platform: "facebook", url: "https://facebook.com", sort_order: 3 },
+          { id: "4", platform: "twitter", url: "https://x.com", sort_order: 4 },
+        ];
 
   return (
     <div className="space-y-24 sm:space-y-32 pb-24">
@@ -130,6 +147,29 @@ export default async function HomePage() {
                     </Button>
                   </Link>
                 )}
+              </div>
+
+              {/* Social Links Row */}
+              <div className="flex items-center gap-2.5 pt-1 text-text-muted">
+                <span className="text-xs font-mono uppercase tracking-wider text-text-muted mr-1">
+                  Connect:
+                </span>
+                {socialLinks.map((s, idx) => {
+                  const icon = getSocialIcon(s.platform);
+                  return (
+                    <a
+                      key={idx}
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.platform}
+                      title={s.platform}
+                      className="p-2 rounded-chip bg-surface border border-border text-text-muted hover:text-accent hover:border-accent/40 hover:shadow-soft transition-all"
+                    >
+                      {icon}
+                    </a>
+                  );
+                })}
               </div>
 
               {/* Stack Strip */}
@@ -558,6 +598,30 @@ export default async function HomePage() {
                         {profile?.location || "Dhaka, Bangladesh"}
                       </span>
                     </div>
+                  </div>
+                </div>
+
+                {/* Social Profiles Row */}
+                <div className="pt-2">
+                  <span className="text-xs font-mono text-text-muted uppercase block mb-3">
+                    Socials & Profiles
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {socialLinks.map((s, idx) => {
+                      const icon = getSocialIcon(s.platform);
+                      return (
+                        <a
+                          key={idx}
+                          href={s.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-chip border border-border bg-bg-subtle hover:bg-surface hover:border-accent/40 text-xs font-mono text-text hover:text-accent shadow-sm transition-all"
+                        >
+                          {icon}
+                          <span className="capitalize">{s.platform}</span>
+                        </a>
+                      );
+                    })}
                   </div>
                 </div>
 
