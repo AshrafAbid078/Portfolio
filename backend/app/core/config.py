@@ -43,6 +43,14 @@ class Settings(BaseSettings):
             v = v.replace("postgres://", "postgresql+asyncpg://", 1)
         elif v.startswith("postgresql://") and "+asyncpg" not in v:
             v = v.replace("postgresql://", "postgresql+asyncpg://", 1)
+        # asyncpg compatibility for Neon / cloud Postgres query parameters
+        if "sslmode=" in v:
+            v = v.replace("sslmode=", "ssl=")
+        if "channel_binding=" in v:
+            import re
+
+            v = re.sub(r"&channel_binding=[^&]+", "", v)
+            v = re.sub(r"\?channel_binding=[^&]+(&|$)", "?", v).rstrip("?")
         return v
 
     @property
