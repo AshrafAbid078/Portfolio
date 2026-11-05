@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { AccentToggle } from "@/components/ui/accent-toggle";
 
 export interface NavItem {
   label: string;
@@ -61,11 +62,13 @@ export const Header: React.FC<{ navItems?: NavItem[] }> = ({
             Resume
             <ArrowUpRight className="w-3.5 h-3.5 text-text-muted" />
           </Link>
+          <AccentToggle />
           <ThemeToggle />
         </div>
 
         {/* Mobile Menu Button */}
         <div className="flex md:hidden items-center gap-2">
+          <AccentToggle />
           <ThemeToggle />
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -106,3 +109,4 @@ export const Header: React.FC<{ navItems?: NavItem[] }> = ({
     </header>
   );
 };
+

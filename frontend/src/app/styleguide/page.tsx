@@ -9,6 +9,8 @@ import { Input, Textarea, Label, FieldError } from "@/components/ui/form";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { useAccent } from "@/components/accent-provider";
+import { AccentToggle } from "@/components/ui/accent-toggle";
 import { Tabs, TabList, TabTrigger, TabContent } from "@/components/ui/tabs";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -18,13 +20,16 @@ import {
   Sparkles,
   Terminal,
   ArrowRight,
+  CheckCircle2,
+  Palette,
 } from "lucide-react";
 
 export default function StyleguidePage() {
-  const [selectedDirection, setSelectedDirection] = useState<"A" | "B">("A");
+  const [selectedDirection, setSelectedDirection] = useState<"hybrid" | "A" | "B">("hybrid");
+  const { accent, setAccent } = useAccent();
 
   return (
-    <div className="min-h-screen bg-bg text-text">
+    <div className="min-h-screen bg-bg text-text transition-colors">
       <Header />
 
       <main className="mx-auto max-w-container px-4 sm:px-6 py-12">
@@ -36,17 +41,82 @@ export default function StyleguidePage() {
                 System Living Styleguide
               </span>
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1">
-                Design System & Visual Directions
+                Design System & Visual Exploration
               </h1>
               <p className="text-sm text-text-muted mt-2 max-w-2xl">
-                Living catalog of tokens, accessible primitives, and the two visual direction prototypes for the developer portfolio.
+                Explore layout directions and color palettes curated from <code>taste-skill</code> and <code>awesome-design-md</code>.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <ThemeToggle />
             </div>
           </div>
         </div>
+
+        {/* ========================================================================= */}
+        {/* COLOR PALETTE SWITCHER (FROM TASTE-SKILL)                                  */}
+        {/* ========================================================================= */}
+        <section className="mb-14 rounded-card border border-border bg-surface p-6 sm:p-8 shadow-soft">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-border">
+            <div>
+              <div className="flex items-center gap-2">
+                <Palette className="w-4 h-4 text-accent" />
+                <h3 className="text-lg font-bold text-text">
+                  Taste Skill Color Palette Explorer
+                </h3>
+              </div>
+              <p className="text-xs sm:text-sm text-text-muted mt-1">
+                Click any palette below to test how the entire portfolio accents, buttons, chips, and links transform instantly.
+              </p>
+            </div>
+            <span className="text-xs font-mono text-text-muted">
+              Current Accent Mood:{" "}
+              <strong className="text-accent uppercase font-bold">{accent}</strong>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button
+              onClick={() => setAccent("cyan")}
+              className={`p-5 rounded-card border text-left transition-all ${
+                accent === "cyan"
+                  ? "border-accent ring-2 ring-accent/30 bg-accent/5 shadow-soft"
+                  : "border-border bg-bg-subtle hover:border-text-muted/40"
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-base font-bold text-text flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-sky-400" />
+                  Night & Sky Cyan
+                </span>
+                <span className="w-4 h-4 rounded-full bg-sky-400 border border-black/10 shadow-sm" />
+              </div>
+              <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
+                Electric sky-blue accent on deep navy-black ground. Modern, crisp, inspired by Linear, Raycast & Stripe engineering.
+              </p>
+            </button>
+
+            <button
+              onClick={() => setAccent("emerald")}
+              className={`p-5 rounded-card border text-left transition-all ${
+                accent === "emerald"
+                  ? "border-accent ring-2 ring-accent/30 bg-accent/5 shadow-soft"
+                  : "border-border bg-bg-subtle hover:border-text-muted/40"
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-base font-bold text-text flex items-center gap-2">
+                  <Terminal className="w-4 h-4 text-emerald-400" />
+                  Terminal Emerald
+                </span>
+                <span className="w-4 h-4 rounded-full bg-emerald-400 border border-black/10 shadow-sm" />
+              </div>
+              <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
+                Cyber-terminal emerald accent on carbon graphite ground. High-throughput systems, AI/ML, and Linux kernel aesthetic.
+              </p>
+            </button>
+          </div>
+        </section>
 
         {/* ========================================================================= */}
         {/* DESIGN EXPLORATION: PROPOSED DIRECTIONS                                  */}
@@ -54,16 +124,20 @@ export default function StyleguidePage() {
         <section className="mb-20">
           <SectionHeading
             badge="Visual Exploration"
-            title="Choose Your Portfolio Aesthetic Direction"
-            subtitle="Comparing Direction A (Engineering Precision) vs Direction B (Editorial Modernist) with static prototypes."
+            title="Portfolio Aesthetic Directions"
+            subtitle="Explore the Recommended Hybrid (A Precision + B Warmth) alongside Direction A and B."
           />
 
           <Tabs
             defaultValue={selectedDirection}
-            onValueChange={(val) => setSelectedDirection(val as "A" | "B")}
+            onValueChange={(val) => setSelectedDirection(val as "hybrid" | "A" | "B")}
             className="mb-8"
           >
             <TabList className="w-full sm:w-auto">
+              <TabTrigger value="hybrid" className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-success" />
+                Recommended Hybrid (A + B)
+              </TabTrigger>
               <TabTrigger value="A" className="flex items-center gap-2">
                 <Terminal className="w-4 h-4 text-accent" />
                 Direction A: Engineering Precision
@@ -75,78 +149,136 @@ export default function StyleguidePage() {
             </TabList>
 
             {/* ------------------------------------------------------------- */}
-            {/* DIRECTION A: ENGINEERING PRECISION                            */}
+            {/* HYBRID: RECOMMENDED BLEND                                     */}
             {/* ------------------------------------------------------------- */}
-            <TabContent value="A">
-              <div className="rounded-card border-2 border-accent/40 bg-surface p-6 sm:p-8 space-y-10 shadow-soft">
-                {/* Direction A Summary */}
+            <TabContent value="hybrid">
+              <div className="rounded-card border-2 border-accent bg-surface p-6 sm:p-8 space-y-10 shadow-soft">
+                {/* Summary */}
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
                   <div>
-                    <Badge variant="accent">Direction A Active</Badge>
-                    <h3 className="text-xl font-bold mt-2">
-                      Engineering Precision — Systems & Craft
+                    <Badge variant="live" dot>Recommended Direction</Badge>
+                    <h3 className="text-2xl font-bold mt-2">
+                      Precision Craft + Editorial Clarity
                     </h3>
                     <p className="text-sm text-text-muted mt-1 max-w-xl">
-                      <strong>Signature Element:</strong> Architectural dot-matrix grid with subtle radar pulse indicator; high-contrast monospace technical chips; clean razor-sharp borders.
+                      Combines Direction A’s architectural dot-grid and monospace technical chips with Direction B’s generous typographic hierarchy, refined card depth, and clean case-study links. (No gimmicky latency/uptime lines).
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 text-xs font-mono text-text-muted">
-                    <span className="h-2 w-2 rounded-full bg-success animate-pulse" />
-                    LATENCY: 12ms · UPTIME: 99.98%
+                  <div className="text-xs font-mono text-accent bg-accent/10 px-3 py-1.5 rounded-chip border border-accent/20">
+                    Aesthetics: Precision + Elegance
                   </div>
                 </div>
 
-                {/* Prototype 1: Hero */}
-                <div className="rounded-card border border-border bg-bg-subtle p-6 sm:p-8 relative overflow-hidden">
+                {/* Hybrid Hero */}
+                <div className="rounded-card border border-border bg-bg-subtle p-8 sm:p-12 relative overflow-hidden">
                   {/* Subtle architectural dot grid pattern */}
-                  <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.06] bg-[radial-gradient(#4f46e5_1px,transparent_1px)] [background-size:16px_16px]" />
+                  <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.07] bg-[radial-gradient(var(--accent)_1px,transparent_1px)] [background-size:20px_20px]" />
                   
-                  <div className="relative z-10 max-w-2xl space-y-4">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="live" dot>Available for Roles</Badge>
-                      <span className="text-xs font-mono text-text-muted">sys.init(v2.4)</span>
+                  <div className="relative z-10 max-w-2xl space-y-5">
+                    <div className="inline-flex items-center gap-2">
+                      <Badge variant="live" dot>Available for Full-Time Roles</Badge>
                     </div>
+
+                    <h2 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-text leading-[1.08]">
+                      Building resilient systems, scalable APIs & ML platforms.
+                    </h2>
+
+                    <p className="text-base sm:text-lg text-text-muted leading-relaxed font-normal">
+                      Full-stack & machine learning engineer specializing in Python (FastAPI, PyTorch) and TypeScript (Next.js App Router). Focused on high-throughput backend architecture and intuitive user experiences.
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-3">
+                      <Button variant="primary" size="lg">
+                        View Featured Projects <ArrowRight className="w-4 h-4 ml-1" />
+                      </Button>
+                      <Button variant="secondary" size="lg">
+                        Download Resume
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Hybrid ProjectCard */}
+                <div>
+                  <h4 className="text-sm font-semibold uppercase tracking-wider text-text-muted mb-4 font-mono">
+                    {"// FEATURED PROJECT CARD (HYBRID SPEC)"}
+                  </h4>
+                  <Card hoverable className="max-w-xl border-border hover:border-accent/40 hover:shadow-soft transition-all">
+                    <div className="aspect-[16/10] bg-bg-subtle rounded-chip mb-5 border border-border flex items-center justify-center font-mono text-xs text-text-muted relative overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-to-tr from-accent/5 to-transparent pointer-events-none" />
+                      [16:10 Screenshot / Interactive Architecture Diagram]
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="neutral">Machine Learning</Badge>
+                        <span className="text-xs text-text-muted">• 2026</span>
+                      </div>
+                      <Badge variant="live" dot>Production</Badge>
+                    </div>
+
+                    <h3 className="text-xl font-bold text-text group-hover:text-accent transition-colors">
+                      EdgeVision Tensor Optimizer
+                    </h3>
+
+                    <p className="text-sm text-text-muted mt-2 leading-relaxed">
+                      Reduced deep learning model inference latency by 4.2x with custom ONNX quantization, TensorRT kernels, and automated benchmark pipelines.
+                    </p>
+
+                    <div className="flex flex-wrap gap-1.5 my-4">
+                      <Chip active>PyTorch</Chip>
+                      <Chip>FastAPI</Chip>
+                      <Chip>Next.js 15</Chip>
+                      <Chip>CUDA</Chip>
+                      <Chip>Docker</Chip>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-4 border-t border-border">
+                      <div className="flex items-center gap-2">
+                        <Button variant="secondary" size="sm">
+                          Live Demo <ExternalLink className="w-3.5 h-3.5 ml-1" />
+                        </Button>
+                        <Button variant="ghost" size="sm">
+                          GitHub <Code2 className="w-3.5 h-3.5 ml-1" />
+                        </Button>
+                      </div>
+                      <Button variant="link" size="sm">
+                        Case Study <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                      </Button>
+                    </div>
+                  </Card>
+                </div>
+              </div>
+            </TabContent>
+
+            {/* ------------------------------------------------------------- */}
+            {/* DIRECTION A: ENGINEERING PRECISION                            */}
+            {/* ------------------------------------------------------------- */}
+            <TabContent value="A">
+              <div className="rounded-card border border-border bg-surface p-6 sm:p-8 space-y-10 shadow-soft">
+                <div className="border-b border-border pb-6">
+                  <Badge variant="accent">Direction A</Badge>
+                  <h3 className="text-xl font-bold mt-2">Engineering Precision</h3>
+                  <p className="text-sm text-text-muted mt-1">
+                    Architectural dot-matrix grid with monospace technical chips and sharp borders.
+                  </p>
+                </div>
+
+                <div className="rounded-card border border-border bg-bg-subtle p-6 sm:p-8 relative overflow-hidden">
+                  <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.06] bg-[radial-gradient(#4f46e5_1px,transparent_1px)] [background-size:16px_16px]" />
+                  <div className="relative z-10 max-w-2xl space-y-4">
+                    <Badge variant="live" dot>Available for Roles</Badge>
                     <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
                       Building resilient systems, scalable APIs & ML platforms.
                     </h2>
                     <p className="text-base text-text-muted leading-relaxed">
-                      Staff-level full-stack engineer specializing in Python (FastAPI, PyTorch) and TypeScript (Next.js App Router). Dedicated to high throughput and low latency.
+                      Staff-level full-stack engineer specializing in Python and TypeScript.
                     </p>
                     <div className="flex flex-wrap gap-3 pt-2">
                       <Button variant="primary">View Case Studies <ArrowRight className="w-4 h-4 ml-1" /></Button>
                       <Button variant="secondary">Download Resume</Button>
                     </div>
                   </div>
-                </div>
-
-                {/* Prototype 2: ProjectCard */}
-                <div>
-                  <h4 className="text-sm font-semibold uppercase tracking-wider text-text-muted mb-4 font-mono">
-                    {"// SAMPLE PROJECT CARD (DIRECTION A)"}
-                  </h4>
-                  <Card hoverable className="max-w-lg border-border">
-                    <div className="aspect-[16/10] bg-bg-subtle rounded-chip mb-4 border border-border flex items-center justify-center font-mono text-xs text-text-muted">
-                      [16:10 REAL ARCHITECTURE / DASHBOARD PREVIEW]
-                    </div>
-                    <div className="flex items-center justify-between mb-2">
-                      <Badge variant="neutral">Machine Learning</Badge>
-                      <span className="text-xs font-mono text-success font-semibold">99.4% Accuracy</span>
-                    </div>
-                    <h3 className="text-lg font-bold text-text">EdgeVision Tensor Optimizer</h3>
-                    <p className="text-sm text-text-muted mt-1 leading-relaxed">
-                      Reduced deep learning model inference latency by 4.2x with custom ONNX quantization and TensorRT kernels.
-                    </p>
-                    <div className="flex flex-wrap gap-1.5 mt-4 mb-5">
-                      <Chip active>PyTorch</Chip>
-                      <Chip>FastAPI</Chip>
-                      <Chip>CUDA</Chip>
-                      <Chip>Docker</Chip>
-                    </div>
-                    <div className="flex items-center gap-3 pt-2 border-t border-border">
-                      <Button variant="secondary" size="sm">Live Demo <ExternalLink className="w-3.5 h-3.5 ml-1" /></Button>
-                      <Button variant="ghost" size="sm">GitHub <Code2 className="w-3.5 h-3.5 ml-1" /></Button>
-                    </div>
-                  </Card>
                 </div>
               </div>
             </TabContent>
@@ -155,69 +287,29 @@ export default function StyleguidePage() {
             {/* DIRECTION B: EDITORIAL MODERNIST                              */}
             {/* ------------------------------------------------------------- */}
             <TabContent value="B">
-              <div className="rounded-card border-2 border-warning/40 bg-surface p-6 sm:p-8 space-y-10 shadow-soft">
-                {/* Direction B Summary */}
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
-                  <div>
-                    <Badge variant="in_progress">Direction B Active</Badge>
-                    <h3 className="text-xl font-bold mt-2">
-                      Editorial Modernist — Human-Crafted & Warm
-                    </h3>
-                    <p className="text-sm text-text-muted mt-1 max-w-xl">
-                      <strong>Signature Element:</strong> Large typographic contrasts with mixed serif/sans accents; soft ambient radial glow; cursor-aware spotlight cards and generous white space.
-                    </p>
-                  </div>
-                  <span className="text-xs text-text-muted italic">
-                    Focus on narrative, thoughtful typography & clarity
-                  </span>
+              <div className="rounded-card border border-border bg-surface p-6 sm:p-8 space-y-10 shadow-soft">
+                <div className="border-b border-border pb-6">
+                  <Badge variant="in_progress">Direction B</Badge>
+                  <h3 className="text-xl font-bold mt-2">Editorial Modernist</h3>
+                  <p className="text-sm text-text-muted mt-1">
+                    Editorial mixed weights, soft ambient lighting, and generous white space.
+                  </p>
                 </div>
 
-                {/* Prototype 1: Hero */}
                 <div className="rounded-card border border-border bg-gradient-to-b from-bg-subtle/50 to-surface p-6 sm:p-12 relative overflow-hidden">
                   <div className="relative z-10 max-w-2xl space-y-5">
                     <Badge variant="neutral" dot>Currently designing & building</Badge>
                     <h2 className="text-4xl sm:text-6xl font-black tracking-tight leading-[1.08]">
-                      Architecting thoughtful software with <span className="underline decoration-accent underline-offset-8">clarity</span>.
+                      Architecting thoughtful software with clarity.
                     </h2>
                     <p className="text-lg text-text-muted leading-relaxed font-normal">
-                      Full-stack developer & machine learning practitioner. Merging technical depth with intentional product design to build experiences people love.
+                      Full-stack developer & machine learning practitioner.
                     </p>
                     <div className="flex flex-wrap gap-3 pt-3">
                       <Button variant="primary" size="lg">Explore Work</Button>
                       <Button variant="secondary" size="lg">Get in Touch</Button>
                     </div>
                   </div>
-                </div>
-
-                {/* Prototype 2: ProjectCard */}
-                <div>
-                  <h4 className="text-sm font-semibold uppercase tracking-wider text-text-muted mb-4 font-mono">
-                    {"// SAMPLE PROJECT CARD (DIRECTION B)"}
-                  </h4>
-                  <Card hoverable className="max-w-lg border-border hover:shadow-soft transition-all">
-                    <div className="aspect-[16/10] bg-gradient-to-tr from-accent/10 to-warning/10 rounded-chip mb-4 border border-border flex items-center justify-center text-xs text-text-muted">
-                      [Curated editorial screenshot presentation]
-                    </div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xs font-semibold text-accent uppercase tracking-wider">AI Platform</span>
-                      <span className="text-text-muted">•</span>
-                      <span className="text-xs text-text-muted">Production 2026</span>
-                    </div>
-                    <h3 className="text-xl font-bold text-text">Intelligent Document Synthesis</h3>
-                    <p className="text-sm text-text-muted mt-1.5 leading-relaxed">
-                      Transforming messy corporate archives into queryable vector spaces with hybrid BM25 + dense neural retrieval.
-                    </p>
-                    <div className="flex flex-wrap gap-1.5 my-4">
-                      <Chip>Next.js 15</Chip>
-                      <Chip>Python</Chip>
-                      <Chip>PostgreSQL</Chip>
-                      <Chip>Tailwind</Chip>
-                    </div>
-                    <div className="flex items-center justify-between pt-3 border-t border-border">
-                      <span className="text-xs font-medium text-text-muted">Case Study Available</span>
-                      <Button variant="link" size="sm">Read Article <ArrowRight className="w-3.5 h-3.5 ml-1" /></Button>
-                    </div>
-                  </Card>
                 </div>
               </div>
             </TabContent>

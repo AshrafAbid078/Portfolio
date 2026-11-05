@@ -5,36 +5,62 @@
 @layer base {
   :root {
     --bg: #ffffff;
-    --bg-subtle: #f7f7f8;
+    --bg-subtle: #f8fafc;
     --surface: #ffffff;
-    --border: #e4e4e7;
-    --text: #0a0a0b;
-    --text-muted: #52525b;
-    --accent: #4f46e5;
-    --accent-fg: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
     --success: #16a34a;
     --warning: #d97706;
     --danger: #dc2626;
 
-    /* Custom shadow tokens */
+    /* Default Accent: Sky Cyan */
+    --accent: #0284c7;
+    --accent-fg: #ffffff;
+
     --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.08);
   }
 
+  /* Accent: Emerald for light mode */
+  :root[data-accent="emerald"] {
+    --accent: #059669;
+    --accent-fg: #ffffff;
+  }
+
+  /* Accent: Cyan for light mode */
+  :root[data-accent="cyan"] {
+    --accent: #0284c7;
+    --accent-fg: #ffffff;
+  }
+
   .dark {
-    --bg: #0a0a0b;
-    --bg-subtle: #111113;
-    --surface: #161618;
-    --border: #27272a;
-    --text: #fafafa;
-    --text-muted: #a1a1aa;
-    --accent: #818cf8;
-    --accent-fg: #0a0a0b;
+    --bg: #0a0d14;
+    --bg-subtle: #111726;
+    --surface: #141b2d;
+    --border: #1e293b;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
     --success: #4ade80;
     --warning: #fbbf24;
     --danger: #f87171;
 
-    /* Dark mode shadow */
+    /* Default Dark Accent: Sky Cyan (taste-skill blue-black-cornflower) */
+    --accent: #38bdf8;
+    --accent-fg: #0a0d14;
+
     --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Dark mode Accent: Emerald (taste-skill green-black-bone / terminal) */
+  .dark[data-accent="emerald"] {
+    --accent: #34d399;
+    --accent-fg: #0a0d14;
+  }
+
+  /* Dark mode Accent: Cyan */
+  .dark[data-accent="cyan"] {
+    --accent: #38bdf8;
+    --accent-fg: #0a0d14;
   }
 
   * {
@@ -54,19 +80,16 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Custom text selection */
   ::selection {
     background-color: var(--accent);
     color: var(--accent-fg);
   }
 
-  /* Focus ring styling for keyboard navigation */
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
-  /* Respect reduced motion preference */
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
