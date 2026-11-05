@@ -40,4 +40,3 @@ class MessageStatusUpdate(BaseModel):
 class BulkMessageAction(BaseModel):
     ids: list[uuid.UUID] = Field(..., min_length=1)
     action: Literal["archive", "delete", "spam", "read"]
-

@@ -41,4 +41,3 @@ async def test_revalidate_all_retries_fail_returns_false() -> None:
         result = await revalidate(tags=["home"], paths=["/"])
         assert result is False
         assert mock_sleep.call_count == 2  # slept between attempt 1->2 and 2->3
-
