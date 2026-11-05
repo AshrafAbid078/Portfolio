@@ -34,7 +34,7 @@ export const GlobalSpotlight: React.FC = () => {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-30 hidden dark:block transition-opacity duration-300"
       style={{
-        background: `radial-gradient(700px circle at ${position.x}px ${position.y}px, color-mix(in srgb, var(--accent) 7%, transparent), transparent 75%)`,
+        background: `radial-gradient(380px circle at ${position.x}px ${position.y}px, color-mix(in srgb, var(--accent) 5.5%, transparent), transparent 65%)`,
       }}
     />
   );
