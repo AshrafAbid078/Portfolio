@@ -17,3 +17,4 @@ class MediaAssetOut(BaseModel):
     height: int | None = None
     alt: str | None = None
     created_at: datetime
+

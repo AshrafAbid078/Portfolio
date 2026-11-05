@@ -187,3 +187,4 @@ async def test_admin_messages_lifecycle_and_bulk(
     # 6. Delete
     del_resp = await auth_client.delete(f"/api/v1/admin/messages/{msg1_id}", headers=csrf_headers)
     assert del_resp.status_code == 204
+

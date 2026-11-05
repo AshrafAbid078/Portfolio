@@ -97,3 +97,4 @@ async def bulk_action_admin_messages(
         "message": f"Successfully performed '{payload.action}' on {count} messages",
         "count": count,
     }
+

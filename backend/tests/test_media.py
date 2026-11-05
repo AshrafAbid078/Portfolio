@@ -183,3 +183,4 @@ async def test_media_list_and_delete(
     # Verify gone
     list_resp2 = await auth_client.get("/api/v1/admin/media")
     assert not any(i["id"] == asset_id for i in list_resp2.json())
+

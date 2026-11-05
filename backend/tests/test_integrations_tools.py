@@ -126,3 +126,4 @@ async def test_admin_dashboard_endpoint(
     assert "projects" in data["counts"]
     assert "unread_messages" in data
     assert "broken_links" in data
+
