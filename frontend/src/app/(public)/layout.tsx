@@ -1,22 +1,15 @@
-import type { Metadata } from "next";
-import "@/styles/globals.css";
+import React from "react";
 
-export const metadata: Metadata = {
-  title: "Developer Portfolio",
-  description: "Admin-managed developer portfolio with modern web & AI showcase",
-};
-
-export default function RootLayout({
+export default function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-background text-foreground antialiased">
+    <div className="flex min-h-screen flex-col">
+      <main id="main-content" className="flex-1">
         {children}
-      </body>
-    </html>
+      </main>
+    </div>
   );
 }
-

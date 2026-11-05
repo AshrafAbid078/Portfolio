@@ -10,23 +10,40 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
-        card: "var(--card)",
-        "card-foreground": "var(--card-foreground)",
+        bg: "var(--bg)",
+        "bg-subtle": "var(--bg-subtle)",
+        surface: "var(--surface)",
         border: "var(--border)",
-        primary: {
-          DEFAULT: "var(--primary)",
-          foreground: "var(--primary-foreground)",
+        text: {
+          DEFAULT: "var(--text)",
+          muted: "var(--text-muted)",
         },
-        muted: {
-          DEFAULT: "var(--muted)",
-          foreground: "var(--muted-foreground)",
+        accent: {
+          DEFAULT: "var(--accent)",
+          fg: "var(--accent-fg)",
         },
+        success: "var(--success)",
+        warning: "var(--warning)",
+        danger: "var(--danger)",
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "monospace"],
+        sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+      },
+      maxWidth: {
+        container: "1120px",
+        prose: "720px",
+      },
+      borderRadius: {
+        chip: "8px",
+        card: "12px",
+        badge: "9999px",
+      },
+      boxShadow: {
+        soft: "var(--shadow-soft)",
+      },
+      transitionTimingFunction: {
+        smooth: "cubic-bezier(0.2, 0.8, 0.2, 1)",
       },
     },
   },
@@ -34,4 +51,3 @@ const config: Config = {
 };
 
 export default config;
-
