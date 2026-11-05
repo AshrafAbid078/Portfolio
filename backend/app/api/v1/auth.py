@@ -1,7 +1,7 @@
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 
 from app.api.deps import CurrentAdmin, DBSession, verify_csrf
@@ -23,6 +23,7 @@ from app.schemas.auth import (
     ResetPasswordRequest,
     UserInfo,
 )
+from app.services.mail import send_password_reset_email
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 settings = get_settings()
@@ -138,6 +139,7 @@ async def forgot_password(
     response: Response,  # noqa: ARG001
     payload: ForgotPasswordRequest,
     db: DBSession,
+    background_tasks: BackgroundTasks,
 ) -> dict[str, str]:
     email_clean = payload.email.lower().strip()
     now = datetime.now(UTC)
@@ -156,7 +158,11 @@ async def forgot_password(
         )
         db.add(reset_entry)
         await db.commit()
-        # In Phase 3, send email via Resend background task.
+        background_tasks.add_task(
+            send_password_reset_email,
+            to_email=admin.email,
+            reset_token=raw_token,
+        )
 
     # Always return 202 to prevent user enumeration
     return {"message": "If that email is registered, password reset instructions have been sent."}

@@ -12,6 +12,8 @@ from app.api.deps import DBSession
 from app.api.v1.admin.blog_posts import router as admin_blog_posts_router
 from app.api.v1.admin.demos import router as admin_demos_router
 from app.api.v1.admin.experiences import router as admin_experiences_router
+from app.api.v1.admin.media import router as admin_media_router
+from app.api.v1.admin.messages import router as admin_messages_router
 from app.api.v1.admin.profile import router as admin_profile_router
 from app.api.v1.admin.projects import router as admin_projects_router
 from app.api.v1.admin.settings import router as admin_settings_router
@@ -21,6 +23,7 @@ from app.api.v1.admin.skill_categories import (
 from app.api.v1.admin.skills import router as admin_skills_router
 from app.api.v1.admin.social_links import router as admin_social_links_router
 from app.api.v1.admin.testimonials import router as admin_testimonials_router
+from app.api.v1.admin.tools import router as admin_tools_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.public import router as public_router
 from app.core.config import get_settings
@@ -105,6 +108,9 @@ def create_app() -> FastAPI:
     app.include_router(admin_testimonials_router, prefix="/api/v1/admin")
     app.include_router(admin_blog_posts_router, prefix="/api/v1/admin")
     app.include_router(admin_demos_router, prefix="/api/v1/admin")
+    app.include_router(admin_media_router, prefix="/api/v1/admin")
+    app.include_router(admin_messages_router, prefix="/api/v1/admin")
+    app.include_router(admin_tools_router, prefix="/api/v1/admin")
 
     return app
 

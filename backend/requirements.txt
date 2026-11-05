@@ -13,4 +13,6 @@ slowapi>=0.1.9
 python-multipart>=0.0.20
 httpx>=0.28.0,<0.29.0
 resend>=2.6.0
+cloudinary>=1.41.0,<2.0.0
+Pillow>=11.0.0,<12.0.0
 

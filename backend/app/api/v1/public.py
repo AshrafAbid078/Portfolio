@@ -1,11 +1,13 @@
 from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request, Response, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import selectinload
 
 from app.api.deps import DBSession
+from app.core.config import get_settings
+from app.core.rate_limit import limiter
 from app.models.blog_posts import BlogPost
 from app.models.experiences import Experience
 from app.models.ml_demos import MLDemo
@@ -15,6 +17,7 @@ from app.models.social_links import SocialLink
 from app.models.testimonials import Testimonial
 from app.schemas.blog_posts import BlogPostCard, BlogPostOut
 from app.schemas.common import PaginatedResponse
+from app.schemas.contact import ContactIn, ContactOut
 from app.schemas.experiences import ExperienceOut
 from app.schemas.ml_demos import MLDemoOut
 from app.schemas.profile import ProfileOut
@@ -30,6 +33,7 @@ from app.schemas.skill_categories import SkillCategoryOut
 from app.schemas.skills import SkillOut
 from app.schemas.social_links import SocialLinkOut
 from app.schemas.testimonials import TestimonialOut
+from app.services.messages_service import handle_incoming_contact_message
 from app.services.profile_service import get_or_create_profile
 from app.services.settings_service import get_or_create_settings
 from app.services.visibility import compute_sections, get_published_counts
@@ -469,3 +473,24 @@ async def get_public_sitemap_data(db: DBSession, response: Response) -> PublicSi
         demos=demos,
         sections=sections,
     )
+
+
+@router.post("/contact", response_model=ContactOut, status_code=status.HTTP_201_CREATED)
+@limiter.limit(get_settings().RATE_LIMIT_CONTACT)
+async def submit_contact(
+    request: Request,
+    response: Response,  # noqa: ARG001
+    payload: ContactIn,
+    db: DBSession,
+    background_tasks: BackgroundTasks,
+) -> ContactOut:
+    client_ip = request.client.host if request.client else None
+    user_agent = request.headers.get("user-agent")
+    await handle_incoming_contact_message(
+        db=db,
+        payload=payload,
+        client_ip=client_ip,
+        user_agent=user_agent,
+        background_tasks=background_tasks,
+    )
+    return ContactOut(message="Message sent successfully")
