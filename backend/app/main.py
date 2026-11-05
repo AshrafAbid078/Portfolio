@@ -9,7 +9,20 @@ from slowapi.errors import RateLimitExceeded
 from sqlalchemy import text
 
 from app.api.deps import DBSession
+from app.api.v1.admin.blog_posts import router as admin_blog_posts_router
+from app.api.v1.admin.demos import router as admin_demos_router
+from app.api.v1.admin.experiences import router as admin_experiences_router
+from app.api.v1.admin.profile import router as admin_profile_router
+from app.api.v1.admin.projects import router as admin_projects_router
+from app.api.v1.admin.settings import router as admin_settings_router
+from app.api.v1.admin.skill_categories import (
+    router as admin_skill_categories_router,
+)
+from app.api.v1.admin.skills import router as admin_skills_router
+from app.api.v1.admin.social_links import router as admin_social_links_router
+from app.api.v1.admin.testimonials import router as admin_testimonials_router
 from app.api.v1.auth import router as auth_router
+from app.api.v1.public import router as public_router
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import RequestLoggingMiddleware, logger
@@ -77,8 +90,21 @@ def create_app() -> FastAPI:
                 content={"status": "error", "database": "unavailable"},
             )
 
-    # Mount API routers
+    # Mount Auth & Public routers
     app.include_router(auth_router, prefix="/api/v1")
+    app.include_router(public_router, prefix="/api/v1")
+
+    # Mount Admin routers under /api/v1/admin
+    app.include_router(admin_profile_router, prefix="/api/v1/admin")
+    app.include_router(admin_settings_router, prefix="/api/v1/admin")
+    app.include_router(admin_social_links_router, prefix="/api/v1/admin")
+    app.include_router(admin_projects_router, prefix="/api/v1/admin")
+    app.include_router(admin_skill_categories_router, prefix="/api/v1/admin")
+    app.include_router(admin_skills_router, prefix="/api/v1/admin")
+    app.include_router(admin_experiences_router, prefix="/api/v1/admin")
+    app.include_router(admin_testimonials_router, prefix="/api/v1/admin")
+    app.include_router(admin_blog_posts_router, prefix="/api/v1/admin")
+    app.include_router(admin_demos_router, prefix="/api/v1/admin")
 
     return app
 

@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 os.environ["APP_ENV"] = "test"
 os.environ["SECRET_KEY"] = "test-secret-key-at-least-64-characters-long-for-testing-jwt-sessions"
 os.environ["FRONTEND_ORIGIN"] = "http://localhost:3000"
+os.environ["FRONTEND_REVALIDATE_URL"] = ""
 
 from app.api.deps import get_db_session
 from app.core.config import get_settings
