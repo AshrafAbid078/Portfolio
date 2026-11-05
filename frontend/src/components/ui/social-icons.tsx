@@ -71,3 +71,4 @@ export function getSocialIcon(platform: string) {
   if (p.includes("twitter") || p.includes("x")) return <XTwitterIcon className="w-4 h-4" />;
   return null;
 }
+

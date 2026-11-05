@@ -2,7 +2,7 @@ import argparse
 import asyncio
 import sys
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from sqlalchemy import select
 
@@ -18,6 +18,8 @@ from app.models.site_settings import SiteSettings
 from app.models.skill_categories import SkillCategory
 from app.models.skills import Skill
 from app.models.testimonials import Testimonial
+from app.models.experiences import Experience
+from app.models.social_links import SocialLink
 
 
 async def seed_data(sample: bool = False) -> None:
@@ -61,6 +63,11 @@ async def seed_data(sample: bool = False) -> None:
             )
             db.add(profile)
             print("[seed] Created singleton Profile (id=1)")
+        elif profile.full_name.startswith("TODO:"):
+            profile.full_name = "Ashraf Abid"
+            profile.headline = "Full-Stack Developer & AI/ML Engineer"
+            profile.location = "Dhaka, Bangladesh"
+            profile.public_email = "ashraf.abid0849@gmail.com"
 
         # 3. Site Settings Singleton
         settings_stmt = select(SiteSettings).where(SiteSettings.id == 1)
@@ -212,6 +219,77 @@ async def seed_data(sample: bool = False) -> None:
                         quote="Exceptional developer with strong system design and execution capabilities.",
                         is_published=True,
                         sort_order=0,
+                    )
+                )
+
+            # Sample Experiences (Work & Education)
+            exp_stmt = select(Experience).limit(1)
+            exp_res = await db.execute(exp_stmt)
+            if not exp_res.scalar_one_or_none():
+                db.add(
+                    Experience(
+                        kind="work",
+                        title="Full-Stack & Machine Learning Engineer",
+                        organization="Tech Systems & AI Lab",
+                        location="Dhaka, Bangladesh",
+                        start_date=date(2022, 1, 1),
+                        is_current=True,
+                        summary_md="Architecting scalable FastAPI microservices, Next.js applications, and production PyTorch inference models with automated CI/CD pipelines.",
+                        bullets=[
+                            "Engineered real-time REST and WebSocket endpoints supporting high throughput",
+                            "Optimized PyTorch and ONNX model runtime latency by 4x",
+                            "Built clean Next.js App Router frontends with TypeScript and Tailwind",
+                        ],
+                        tech=["Python", "FastAPI", "PyTorch", "Next.js", "PostgreSQL", "Docker"],
+                        sort_order=0,
+                    )
+                )
+                db.add(
+                    Experience(
+                        kind="education",
+                        title="B.Sc. in Computer Science & Engineering",
+                        organization="University of Engineering & Technology",
+                        location="Dhaka, Bangladesh",
+                        start_date=date(2018, 1, 1),
+                        end_date=date(2022, 12, 31),
+                        is_current=False,
+                        summary_md="Graduated with strong foundations in Software Engineering, Algorithms, Distributed Systems, Machine Learning, and Database Management.",
+                        bullets=[
+                            "Focused on Machine Learning, Deep Learning, and Cloud Systems",
+                            "Published capstone research on automated computer vision defect classification",
+                            "Active member of Competitive Programming and Robotics clubs",
+                        ],
+                        tech=["Algorithms", "Data Structures", "Python", "C++", "SQL"],
+                        sort_order=1,
+                    )
+                )
+
+            # Sample Social Links
+            soc_stmt = select(SocialLink).limit(1)
+            soc_res = await db.execute(soc_stmt)
+            if not soc_res.scalar_one_or_none():
+                db.add(
+                    SocialLink(
+                        platform="github",
+                        url="https://github.com/AshrafAbid078",
+                        label="GitHub Profile",
+                        sort_order=0,
+                    )
+                )
+                db.add(
+                    SocialLink(
+                        platform="linkedin",
+                        url="https://linkedin.com",
+                        label="LinkedIn Profile",
+                        sort_order=1,
+                    )
+                )
+                db.add(
+                    SocialLink(
+                        platform="facebook",
+                        url="https://facebook.com",
+                        label="Facebook Profile",
+                        sort_order=2,
                     )
                 )
 

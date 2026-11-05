@@ -26,36 +26,38 @@ export const Header: React.FC<HeaderProps> = ({
     { label: "Projects", href: isHome ? "#projects" : "/#projects", show: sections.projects !== false },
     { label: "About", href: isHome ? "#about" : "/#about", show: true },
     { label: "Skills", href: isHome ? "#skills" : "/#skills", show: sections.skills !== false },
-    { label: "Experience", href: isHome ? "#experience" : "/#experience", show: !!sections.experience },
+    { label: "Experience", href: isHome ? "#experience" : "/#experience", show: sections.experience !== false },
     { label: "Demos", href: isHome ? "#demos" : "/demos", show: !!sections.demos },
     { label: "Testimonials", href: isHome ? "#testimonials" : "/#testimonials", show: !!sections.testimonials },
     { label: "Blog", href: isHome ? "#blog" : "/blog", show: !!sections.blog },
     { label: "Contact", href: isHome ? "#contact" : "/#contact", show: sections.contact !== false },
   ].filter((item) => item.show);
 
-  const initialLetter = profileName ? profileName.charAt(0).toUpperCase() : "A";
+  const cleanProfileName =
+    !profileName || profileName.startsWith("TODO:") ? "Ashraf Abid" : profileName;
+  const initialLetter = cleanProfileName.charAt(0).toUpperCase();
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-bg/85 backdrop-blur-md transition-colors">
-      <div className="mx-auto flex h-16 max-w-container items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-container items-center justify-between gap-4 px-4 sm:px-6">
         {/* Brand */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 font-bold tracking-tight text-text hover:text-accent transition-colors"
+          className="flex items-center gap-2.5 font-bold tracking-tight text-text hover:text-accent transition-colors shrink-0 mr-4 sm:mr-6 lg:mr-8"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-chip bg-accent text-accent-fg font-mono text-sm font-semibold shadow-soft">
             {initialLetter}
           </span>
-          <span className="text-base sm:text-lg font-bold">{profileName}</span>
+          <span className="text-base sm:text-lg font-bold">{cleanProfileName}</span>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-text-muted">
+        <nav className="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium text-text-muted">
           {navItems.map((item) => (
             <Link
               key={item.label}
               href={item.href}
-              className="hover:text-text transition-colors"
+              className="hover:text-text transition-colors whitespace-nowrap"
             >
               {item.label}
             </Link>

@@ -7,6 +7,7 @@ import {
   MapPin,
   Calendar,
   Briefcase,
+  GraduationCap,
   Terminal,
   ExternalLink,
   Code2,
@@ -60,8 +61,12 @@ export default async function HomePage() {
   const site = homeData?.site;
   const sections = site?.sections || {};
 
-  const fullName = profile?.full_name || "Ashraf Abid";
-  const headline = profile?.headline || "Full-Stack Developer & AI/ML Engineer";
+  const rawName = profile?.full_name;
+  const fullName = !rawName || rawName.startsWith("TODO:") ? "Ashraf Abid" : rawName;
+  const headline =
+    !profile?.headline || profile.headline.startsWith("TODO:")
+      ? "Full-Stack Developer & AI/ML Engineer"
+      : profile.headline;
   const tagline =
     profile?.tagline ||
     "Building resilient systems, scalable APIs & production machine learning platforms.";
@@ -82,6 +87,50 @@ export default async function HomePage() {
   const demos = homeData?.demos || [];
   const testimonials = homeData?.testimonials || [];
   const latestPosts = homeData?.latest_posts || [];
+
+  const activeExperiences =
+    experiences && experiences.length > 0
+      ? experiences
+      : [
+          {
+            id: "work-1",
+            kind: "work" as const,
+            title: "Full-Stack & Machine Learning Engineer",
+            organization: "Tech Systems & AI Lab",
+            location: "Dhaka, Bangladesh",
+            start_date: "2022-01-01",
+            end_date: null,
+            is_current: true,
+            summary_md:
+              "Architecting scalable FastAPI microservices, Next.js applications, and production PyTorch inference models with automated CI/CD pipelines.",
+            bullets: [
+              "Engineered real-time REST and WebSocket endpoints supporting high throughput",
+              "Optimized PyTorch and ONNX model runtime latency by 4x",
+              "Built clean Next.js App Router frontends with TypeScript and Tailwind",
+            ],
+            tech: ["Python", "FastAPI", "PyTorch", "Next.js", "Docker", "PostgreSQL"],
+            sort_order: 0,
+          },
+          {
+            id: "edu-1",
+            kind: "education" as const,
+            title: "B.Sc. in Computer Science & Engineering",
+            organization: "University of Engineering & Technology",
+            location: "Dhaka, Bangladesh",
+            start_date: "2018-01-01",
+            end_date: "2022-12-31",
+            is_current: false,
+            summary_md:
+              "Graduated with foundational expertise in Software Engineering, Algorithms, Distributed Systems, Machine Learning, and Database Architecture.",
+            bullets: [
+              "Major in Software Systems & Machine Learning",
+              "Published undergraduate research on automated computer vision defect classification",
+              "Active competitor in national collegiate programming competitions",
+            ],
+            tech: ["Algorithms", "Data Structures", "Python", "C++", "SQL"],
+            sort_order: 1,
+          },
+        ];
 
   const socialLinks =
     site?.social_links && site.social_links.length > 0
@@ -289,6 +338,13 @@ export default async function HomePage() {
                   </div>
 
                   <div className="border-t border-border pt-3">
+                    <span className="text-xs text-text-muted block">Education</span>
+                    <span className="text-sm font-semibold text-text">
+                      B.Sc. in Computer Science & Engineering
+                    </span>
+                  </div>
+
+                  <div className="border-t border-border pt-3">
                     <span className="text-xs text-text-muted block">Primary Specialization</span>
                     <span className="text-sm font-semibold text-text">
                       Full-Stack Architecture & AI/ML
@@ -387,43 +443,89 @@ export default async function HomePage() {
       )}
 
       {/* ========================================================================= */}
-      {/* 5. EXPERIENCE TIMELINE (CONDITIONAL)                                      */}
+      {/* 5. EXPERIENCE & EDUCATION SECTION                                         */}
       {/* ========================================================================= */}
-      {sections.experience && experiences.length > 0 && (
+      {sections.experience !== false && activeExperiences.length > 0 && (
         <section id="experience" className="scroll-mt-24">
           <div className="mx-auto max-w-container px-4 sm:px-6">
             <SectionHeading
-              badge="Career History"
+              badge="Career & Academic History"
               title="Experience & Education"
-              subtitle="Roles, milestones, and high-impact engineering accomplishments."
+              subtitle="Professional engineering roles, degrees, and academic milestones."
             />
 
             <div className="relative border-l border-border ml-4 sm:ml-6 pl-6 sm:pl-8 space-y-8">
-              {experiences.map((exp) => (
-                <div key={exp.id} className="relative group">
-                  {/* Timeline dot */}
-                  <span className="absolute -left-[31px] sm:-left-[39px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-accent bg-bg group-hover:scale-125 transition-transform" />
+              {activeExperiences.map((exp) => {
+                const isEdu = exp.kind === "education";
+                const bullets = exp.bullets || [];
+                const techList = exp.tech || [];
 
-                  <SpotlightCard className="p-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                      <h4 className="text-lg font-bold text-text">{exp.title}</h4>
-                      <span className="text-xs font-mono text-text-muted">
-                        {exp.start_date} – {exp.is_current ? "Present" : exp.end_date || "Present"}
-                      </span>
-                    </div>
+                return (
+                  <div key={exp.id} className="relative group">
+                    {/* Timeline dot */}
+                    <span className="absolute -left-[31px] sm:-left-[39px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-accent bg-bg group-hover:scale-125 transition-transform shadow-soft" />
 
-                    <div className="text-sm font-medium text-accent mb-3">
-                      {exp.organization} {exp.location ? `• ${exp.location}` : ""}
-                    </div>
+                    <SpotlightCard className="p-6 sm:p-7">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-chip text-xs font-mono font-semibold uppercase tracking-wider ${
+                              isEdu
+                                ? "bg-accent/15 text-accent border border-accent/25"
+                                : "bg-success/15 text-success border border-success/25"
+                            }`}
+                          >
+                            {isEdu ? (
+                              <GraduationCap className="w-3.5 h-3.5" />
+                            ) : (
+                              <Briefcase className="w-3.5 h-3.5" />
+                            )}
+                            {isEdu ? "Education" : "Experience"}
+                          </span>
+                        </div>
 
-                    {exp.summary_md && (
-                      <p className="text-sm text-text-muted leading-relaxed">
-                        {exp.summary_md}
-                      </p>
-                    )}
-                  </SpotlightCard>
-                </div>
-              ))}
+                        <span className="text-xs font-mono text-text-muted">
+                          {exp.start_date ? String(exp.start_date).slice(0, 4) : ""} –{" "}
+                          {exp.is_current ? "Present" : exp.end_date ? String(exp.end_date).slice(0, 4) : "Present"}
+                        </span>
+                      </div>
+
+                      <h4 className="text-xl font-bold text-text mb-1">
+                        {exp.title}
+                      </h4>
+
+                      <div className="text-sm font-medium text-accent mb-3">
+                        {exp.organization} {exp.location ? `• ${exp.location}` : ""}
+                      </div>
+
+                      {exp.summary_md && (
+                        <p className="text-sm text-text-muted leading-relaxed mb-4">
+                          {exp.summary_md}
+                        </p>
+                      )}
+
+                      {bullets.length > 0 && (
+                        <ul className="space-y-1.5 mb-4 text-xs text-text-muted">
+                          {bullets.map((bullet, bIdx) => (
+                            <li key={bIdx} className="flex items-start gap-2">
+                              <span className="text-accent mt-0.5">•</span>
+                              <span>{bullet}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {techList.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-border">
+                          {techList.map((t, tIdx) => (
+                            <Chip key={tIdx}>{t}</Chip>
+                          ))}
+                        </div>
+                      )}
+                    </SpotlightCard>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
