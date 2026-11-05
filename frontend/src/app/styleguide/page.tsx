@@ -171,30 +171,61 @@ export default function StyleguidePage() {
                 </div>
 
                 {/* Hybrid Hero */}
-                <div className="rounded-card border border-border bg-bg-subtle p-8 sm:p-12 relative overflow-hidden">
+                <div className="rounded-card border border-border bg-bg-subtle p-6 sm:p-10 md:p-12 relative overflow-hidden">
                   {/* Subtle architectural dot grid pattern */}
                   <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.07] bg-[radial-gradient(var(--accent)_1px,transparent_1px)] [background-size:20px_20px]" />
                   
-                  <div className="relative z-10 max-w-2xl space-y-5">
-                    <div className="inline-flex items-center gap-2">
-                      <Badge variant="live" dot>Available for Full-Time Roles</Badge>
+                  <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    {/* Left: Headline & Bio */}
+                    <div className="lg:col-span-8 space-y-5">
+                      <div className="inline-flex items-center gap-2">
+                        <Badge variant="live" dot>Available for Full-Time Roles</Badge>
+                      </div>
+
+                      <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-text leading-[1.1]">
+                        Building resilient systems, scalable APIs & ML platforms.
+                      </h2>
+
+                      <p className="text-base sm:text-lg text-text-muted leading-relaxed font-normal">
+                        Full-stack & machine learning engineer specializing in Python (FastAPI, PyTorch) and TypeScript (Next.js App Router). Focused on high-throughput backend architecture and intuitive user experiences.
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-3 pt-2">
+                        <Button variant="primary" size="lg">
+                          View Featured Projects <ArrowRight className="w-4 h-4 ml-1" />
+                        </Button>
+                        <Button variant="secondary" size="lg">
+                          Download Resume
+                        </Button>
+                      </div>
                     </div>
 
-                    <h2 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-text leading-[1.08]">
-                      Building resilient systems, scalable APIs & ML platforms.
-                    </h2>
-
-                    <p className="text-base sm:text-lg text-text-muted leading-relaxed font-normal">
-                      Full-stack & machine learning engineer specializing in Python (FastAPI, PyTorch) and TypeScript (Next.js App Router). Focused on high-throughput backend architecture and intuitive user experiences.
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-3 pt-3">
-                      <Button variant="primary" size="lg">
-                        View Featured Projects <ArrowRight className="w-4 h-4 ml-1" />
-                      </Button>
-                      <Button variant="secondary" size="lg">
-                        Download Resume
-                      </Button>
+                    {/* Right: Owner Photo / Avatar Showcase */}
+                    <div className="lg:col-span-4 flex justify-center lg:justify-end">
+                      <div className="relative group w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-2xl p-1 bg-gradient-to-b from-accent/40 via-accent/10 to-transparent shadow-card">
+                        <div className="w-full h-full rounded-[14px] bg-surface border border-border/80 flex flex-col items-center justify-center text-center p-4 relative overflow-hidden backdrop-blur-sm">
+                          {/* Ambient background glow inside frame */}
+                          <div className="absolute inset-0 bg-gradient-to-tr from-accent/10 to-transparent pointer-events-none" />
+                          
+                          {/* Avatar icon / placeholder */}
+                          <div className="w-20 h-20 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center text-accent mb-3 group-hover:scale-105 transition-transform">
+                            <span className="font-mono text-xl font-bold">YOU</span>
+                          </div>
+                          
+                          <p className="font-mono text-xs font-semibold text-text uppercase tracking-wide">
+                            Owner Portrait
+                          </p>
+                          <p className="text-[11px] text-text-muted mt-1 leading-tight max-w-[160px]">
+                            Configured & uploaded via Admin Dashboard (Cloudinary)
+                          </p>
+                          
+                          {/* Live pulse status ring */}
+                          <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-bg/80 backdrop-blur px-2 py-0.5 rounded-full border border-border text-[10px] font-mono text-success">
+                            <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
+                            Active
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
