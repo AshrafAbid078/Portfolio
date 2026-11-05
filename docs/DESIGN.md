@@ -130,10 +130,12 @@ Utilitarian but consistent with tokens. Left sidebar (collapses to bottom/sheet 
 
 The tokens above are the *foundation*. This section is the quality bar: the site must look designed by a person with taste, not generated from a template. Agents use Taste Skill (direction) → this section (rules) → Impeccable (critique/polish).
 
-### 10.1 Design concept (decide in Phase 4, record here)
-Before building sections, the agent writes a 5-line **design brief** in this file: (1) one-sentence personality (e.g., "calm, precise, engineer-crafted"), (2) 2–3 reference sites studied via `awesome-design-md` (for *principles only*: spacing rhythm, type pairing, density, motion; never copy a brand's look), (3) the **one signature element** that makes this portfolio memorable, (4) what we deliberately avoid, (5) the owner's chosen direction (see Phase 4 exploration step).
-
-Signature element candidates (pick ONE, execute it well): a subtle animated grid/noise-gradient hero backdrop · a "currently building" live status line · interactive tech-stack orbit/marquee · cursor-aware card spotlight on project cards · a typographic hero with oversized name and mixed weights. Keep it fast: CSS/SVG first, no heavy WebGL, must respect reduced motion.
+### 10.1 Design concept (Recorded Phase 4 brief)
+1. **Personality:** Calm, precise, systems-architected, and human-crafted with authoritative engineering depth.
+2. **References studied:** Linear (spacing rhythm & keyboard-first navigation), Stripe Dev (clean technical hierarchy & typography), Raycast (accent mood duality & crisp iconography).
+3. **Signature element:** Dual-accent mood switcher (Electric Sky Cyan ⇄ Cyber Terminal Emerald) paired with an architectural dot-grid hero backdrop and monospace status indicators.
+4. **Deliberately avoided:** Gimmicky fake uptime/latency lines, purple-to-blue generic templates, centered text overload, low-contrast gray text, distracting WebGL blobs.
+5. **Owner's chosen direction:** Recommended Hybrid (Direction A engineering precision & monospace chips + Direction B generous typographic hierarchy & case-study layout) with dual header toggles (Day/Night Theme Toggle + Cyan/Emerald Color Mood Toggle).
 
 ### 10.2 Craft rules
 - **Hierarchy:** one clear focal point per viewport; max 2 font weights per block; generous whitespace beats decoration.
