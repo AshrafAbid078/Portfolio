@@ -10,6 +10,7 @@ const cspHeader = `
   font-src 'self';
   frame-src https://challenges.cloudflare.com https://*.hf.space https://huggingface.co https://*.streamlit.app;
   connect-src 'self' https://challenges.cloudflare.com;
+  frame-ancestors 'none';
   object-src 'none';
   base-uri 'self';
   form-action 'self';
@@ -62,12 +63,16 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Deny framing for admin routes
+        // Deny framing and indexing for admin routes
         source: "/admin/(.*)",
         headers: [
           {
             key: "X-Frame-Options",
             value: "DENY",
+          },
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
           },
         ],
       },

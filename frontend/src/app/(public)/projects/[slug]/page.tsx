@@ -102,8 +102,30 @@ export default async function ProjectDetailPage({ params }: PageProps) {
     ? (project.tech_stack as string).split(" ").filter(Boolean)
     : [];
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: project.title,
+    description: project.summary,
+    applicationCategory: project.category || "DeveloperApplication",
+    operatingSystem: "Web",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    author: {
+      "@type": "Person",
+      name: "Ashraf Abid",
+    },
+  };
+
   return (
     <article className="py-12 sm:py-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="mx-auto max-w-container px-4 sm:px-6 space-y-12">
         {/* Navigation Back Link */}
         <div>

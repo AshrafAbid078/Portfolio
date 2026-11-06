@@ -142,8 +142,32 @@ export default async function HomePage() {
           { id: "4", platform: "twitter", url: "https://x.com", sort_order: 4 },
         ];
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        name: profile?.full_name || "Ashraf Abid",
+        jobTitle: profile?.headline || "Full-Stack & Machine Learning Engineer",
+        description: profile?.short_bio || profile?.tagline || "",
+        url: "https://ashrafabid.dev",
+        sameAs: socialLinks.map((s) => s.url),
+      },
+      {
+        "@type": "WebSite",
+        name: profile?.full_name ? `${profile.full_name} Portfolio` : "Ashraf Abid Portfolio",
+        url: "https://ashrafabid.dev",
+        description: profile?.tagline || "Full-Stack and Machine Learning developer portfolio.",
+      },
+    ],
+  };
+
   return (
     <div className="space-y-24 sm:space-y-32 pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* ========================================================================= */}
       {/* 1. HERO SECTION                                                           */}
       {/* ========================================================================= */}

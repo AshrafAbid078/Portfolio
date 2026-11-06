@@ -87,8 +87,25 @@ export default async function BlogPostPage({ params }: PageProps) {
       })
     : null;
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt || post.title,
+    datePublished: post.published_at || undefined,
+    image: post.cover_image_url || undefined,
+    author: {
+      "@type": "Person",
+      name: "Ashraf Abid",
+    },
+  };
+
   return (
     <article className="py-12 sm:py-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="mx-auto max-w-3xl px-4 sm:px-6 space-y-10">
         {/* Navigation Back Link */}
         <div>

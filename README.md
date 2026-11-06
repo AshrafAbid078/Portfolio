@@ -81,6 +81,33 @@ Admin: `http://localhost:3000/admin` (credentials from backend `.env`: `ADMIN_EM
 | E2E | `pnpm e2e` |
 | Regenerate API types | `pnpm gen:api` |
 
+## Testing
+
+### Backend Unit & Integration Tests
+Run tests with isolated in-memory database and zero external network calls:
+```bash
+cd backend
+pytest -q
+```
+Linting and formatting:
+```bash
+ruff check .
+ruff format --check .
+```
+
+### Frontend Tests & Type Checking
+Unit tests (Vitest) for components, helpers, and visibility rules:
+```bash
+cd frontend
+pnpm test
+```
+Static analysis and production build verification:
+```bash
+pnpm lint
+pnpm typecheck
+pnpm build
+```
+
 ## Build order (with an AI agent)
 1. Create the repo, copy these docs in (`README.md`, `AGENTS.md` and `WEBSITE_AGENT_STARTER.md` at root, the rest in `docs/`).
 2. Open `docs/build-prompt.md`; paste the **Kickoff prompt** once per agent session (it bootstraps the starter skills the first time), then run **Phase 0 → 10** in order.
