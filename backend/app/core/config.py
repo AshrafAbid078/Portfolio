@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from typing import Literal
 
@@ -38,7 +39,9 @@ class Settings(BaseSettings):
 
     @field_validator("DATABASE_URL")
     @classmethod
-    def assemble_db_connection(cls, v: str) -> str:
+    def assemble_db_connection(cls, v: str, info) -> str:
+        if info.data.get("APP_ENV") == "test" or os.environ.get("APP_ENV") == "test":
+            return "sqlite+aiosqlite:///:memory:"
         if v.startswith("postgres://"):
             v = v.replace("postgres://", "postgresql+asyncpg://", 1)
         elif v.startswith("postgresql://") and "+asyncpg" not in v:
