@@ -5,6 +5,7 @@ from collections.abc import AsyncIterator
 import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import StaticPool
 
 # Force test environment variables before importing app
 os.environ["APP_ENV"] = "test"
@@ -28,6 +29,8 @@ TEST_DB_URL = "sqlite+aiosqlite:///:memory:"
 
 test_engine = create_async_engine(
     TEST_DB_URL,
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
     echo=False,
     future=True,
 )

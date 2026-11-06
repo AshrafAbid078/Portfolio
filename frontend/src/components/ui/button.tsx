@@ -4,7 +4,7 @@ import { twMerge } from "tailwind-merge";
 import { Loader2 } from "lucide-react";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "ghost" | "link" | "danger";
+  variant?: "primary" | "secondary" | "ghost" | "link" | "danger" | "outline";
   size?: "sm" | "md" | "lg";
   isLoading?: boolean;
 }
@@ -29,6 +29,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       primary:
         "bg-accent text-accent-fg hover:opacity-90 shadow-sm",
       secondary:
+        "bg-surface text-text border border-border hover:bg-bg-subtle hover:border-text-muted/30 shadow-sm",
+      outline:
         "bg-surface text-text border border-border hover:bg-bg-subtle hover:border-text-muted/30 shadow-sm",
       ghost:
         "bg-transparent text-text hover:bg-bg-subtle",

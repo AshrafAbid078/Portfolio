@@ -11,15 +11,15 @@ from app.core.security import hash_password
 from app.db.session import async_session_factory
 from app.models.admin_users import AdminUser
 from app.models.blog_posts import BlogPost
+from app.models.experiences import Experience
 from app.models.ml_demos import MLDemo
 from app.models.profile import Profile
 from app.models.projects import Project
 from app.models.site_settings import SiteSettings
 from app.models.skill_categories import SkillCategory
 from app.models.skills import Skill
-from app.models.testimonials import Testimonial
-from app.models.experiences import Experience
 from app.models.social_links import SocialLink
+from app.models.testimonials import Testimonial
 
 
 async def seed_data(sample: bool = False) -> None:
