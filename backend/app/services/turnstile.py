@@ -18,17 +18,18 @@ async def verify_turnstile_token(token: str, remote_ip: str | None = None) -> bo
         logger.warning("[turnstile] Missing or empty turnstile token")
         return False
 
-    # Short-circuit for unit testing / dummy tokens without network calls
-    if (
+    # Short-circuit for local dev/test dummy tokens (NEVER bypassed in production)
+    if not settings.is_production and (
         settings.APP_ENV == "test"
         or token.startswith("XXXX.DUMMY")
         or token == "test-turnstile-token"
     ):
         return True
 
-    # Cloudflare standard test secret that always passes
+    # Cloudflare standard test secret that always passes (dev/staging fallback only)
     if (
-        settings.TURNSTILE_SECRET_KEY == "1x0000000000000000000000000000000AA"
+        not settings.is_production
+        and settings.TURNSTILE_SECRET_KEY == "1x0000000000000000000000000000000AA"
         and token == "1x0000000000000000000000000000000AA"
     ):
         return True

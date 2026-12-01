@@ -16,6 +16,7 @@ declare global {
         container: HTMLElement,
         options: {
           sitekey: string;
+          action?: string;
           theme?: "auto" | "light" | "dark";
           callback?: (token: string) => void;
           "expired-callback"?: () => void;
@@ -77,6 +78,7 @@ export const ContactForm: React.FC = () => {
         turnstileContainerRef.current,
         {
           sitekey: TURNSTILE_SITE_KEY,
+          action: "contact",
           theme: "auto",
           callback: (token: string) => {
             setTurnstileToken(token);
