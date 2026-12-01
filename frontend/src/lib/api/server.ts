@@ -5,6 +5,8 @@ export interface ServerFetchOptions {
   revalidate?: number | false;
   headers?: Record<string, string>;
   maxRetries?: number;
+  initialBackoffMs?: number;
+  timeoutMs?: number;
 }
 
 export class ApiError extends Error {
@@ -32,11 +34,13 @@ export async function serverFetch<T>(
     tags,
     revalidate = 86400, // 24-hour safety net; invalidated instantly on-demand via tags
     headers = {},
-    maxRetries = 3,
+    maxRetries = 5,
+    initialBackoffMs = 1000,
+    timeoutMs = 15000,
   } = options;
 
   const url = `${BACKEND_URL}/api/v1${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
-  let backoffMs = 1000;
+  let backoffMs = initialBackoffMs;
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
@@ -45,6 +49,9 @@ export async function serverFetch<T>(
           Accept: "application/json",
           ...headers,
         },
+        signal: typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
+          ? AbortSignal.timeout(timeoutMs)
+          : undefined,
         next: {
           tags,
           revalidate,
@@ -60,10 +67,10 @@ export async function serverFetch<T>(
         throw new ApiError(`Resource not found: ${endpoint}`, 404, "NOT_FOUND");
       }
 
-      // 502/503/504 indicate server waking up / cold start -> retry
+      // 502/503/504 indicate server waking up / cold start -> retry with capped exponential backoff
       if ((res.status >= 500 && res.status <= 504) && attempt < maxRetries) {
         await new Promise((resolve) => setTimeout(resolve, backoffMs));
-        backoffMs *= 2;
+        backoffMs = Math.min(backoffMs * 2, 10000);
         continue;
       }
 

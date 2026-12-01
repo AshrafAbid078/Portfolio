@@ -2,7 +2,8 @@ import React from "react";
 import Link from "next/link";
 import { Mail, ArrowUp } from "lucide-react";
 import { components } from "@/lib/api/types.gen";
-import { getSocialIcon, GithubIcon, LinkedinIcon, FacebookIcon } from "@/components/ui/social-icons";
+import { getSocialIcon } from "@/components/ui/social-icons";
+import { BrandMark } from "@/components/ui/brand-logo";
 
 type SocialLink = components["schemas"]["SocialLinkOut"];
 
@@ -21,29 +22,29 @@ export const Footer: React.FC<FooterProps> = ({
 
   // Fallback defaults if database has not yet been populated via /admin
   const defaultSocials = [
-    { platform: "github", url: "https://github.com/AshrafAbid078" },
-    { platform: "linkedin", url: "https://linkedin.com" },
-    { platform: "facebook", url: "https://facebook.com" },
+    { platform: "github", label: "GitHub", url: "https://github.com/AshrafAbid078", show_in_footer: true },
+    { platform: "linkedin", label: "LinkedIn", url: "https://linkedin.com", show_in_footer: true },
+    { platform: "facebook", label: "Facebook", url: "https://facebook.com", show_in_footer: true },
   ];
 
-  const activeLinks = socialLinks.length > 0 ? socialLinks : defaultSocials;
+  const activeLinks = (socialLinks.length > 0 ? socialLinks : defaultSocials).filter(
+    (link) => link.show_in_footer !== false
+  );
 
   return (
     <footer className="border-t border-border bg-bg-subtle/50 transition-colors">
-      <div className="mx-auto max-w-container px-4 sm:px-6 py-12">
+      <div className="mx-auto max-w-container px-4 sm:px-6 py-10 sm:py-12">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
           {/* Left info */}
           <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
-            <span className="flex h-6 w-6 items-center justify-center rounded-chip bg-accent text-accent-fg font-mono text-xs font-bold">
-              {profileName.charAt(0)}
-            </span>
-            <span className="text-sm text-text-muted">
+            <BrandMark className="h-7 w-7" />
+            <span className="text-xs sm:text-sm text-text-muted">
               {footerText || `© ${currentYear} ${profileName}. All rights reserved.`}
             </span>
           </div>
 
           {/* Social Links with Icons */}
-          <div className="flex items-center gap-3 text-text-muted">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-text-muted">
             {activeLinks.map((link, idx) => {
               const icon = getSocialIcon(link.platform);
               return (

@@ -198,7 +198,7 @@ export default function AdminMediaPage() {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-2">
+                  <div className="absolute inset-0 bg-black/50 sm:bg-black/60 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-end sm:items-center justify-center gap-2 p-2">
                     <button
                       type="button"
                       onClick={() => copyUrl(asset.id, asset.url)}

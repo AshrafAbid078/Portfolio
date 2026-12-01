@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -8,6 +8,28 @@ import { Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea, Label, FieldError } from "@/components/ui/form";
 import { clientFetch, ClientApiError } from "@/lib/api/client";
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          theme?: "auto" | "light" | "dark";
+          callback?: (token: string) => void;
+          "expired-callback"?: () => void;
+          "error-callback"?: () => void;
+        }
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId: string) => void;
+    };
+  }
+}
+
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100),
@@ -22,6 +44,11 @@ type ContactFormData = z.infer<typeof contactSchema>;
 export const ContactForm: React.FC = () => {
   const [isSuccess, setIsSuccess] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string>("");
+  const [turnstileError, setTurnstileError] = useState<string | null>(null);
+
+  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
 
   const {
     register,
@@ -39,8 +66,72 @@ export const ContactForm: React.FC = () => {
     },
   });
 
+  useEffect(() => {
+    if (isSuccess) return;
+
+    const renderWidget = () => {
+      if (!window.turnstile || !turnstileContainerRef.current) return;
+      if (turnstileWidgetIdRef.current) return;
+
+      turnstileWidgetIdRef.current = window.turnstile.render(
+        turnstileContainerRef.current,
+        {
+          sitekey: TURNSTILE_SITE_KEY,
+          theme: "auto",
+          callback: (token: string) => {
+            setTurnstileToken(token);
+            setTurnstileError(null);
+          },
+          "expired-callback": () => {
+            setTurnstileToken("");
+          },
+          "error-callback": () => {
+            setTurnstileToken("");
+            setTurnstileError("Bot verification failed to load. Please refresh and try again.");
+          },
+        }
+      );
+    };
+
+    if (window.turnstile) {
+      renderWidget();
+    } else {
+      const existingScript = document.querySelector<HTMLScriptElement>(
+        'script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]'
+      );
+      if (existingScript) {
+        existingScript.addEventListener("load", renderWidget);
+      } else {
+        const script = document.createElement("script");
+        script.src =
+          "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        script.addEventListener("load", renderWidget);
+        document.head.appendChild(script);
+      }
+    }
+
+    return () => {
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        try {
+          window.turnstile.remove(turnstileWidgetIdRef.current);
+        } catch {
+          // Ignore cleanup errors if already unmounted
+        }
+        turnstileWidgetIdRef.current = null;
+      }
+    };
+  }, [isSuccess]);
+
   const onSubmit = async (data: ContactFormData) => {
     setServerError(null);
+
+    if (!turnstileToken) {
+      setTurnstileError("Please complete the human verification check before sending.");
+      return;
+    }
+
     try {
       await clientFetch("/public/contact", {
         method: "POST",
@@ -49,19 +140,26 @@ export const ContactForm: React.FC = () => {
           email: data.email,
           subject: data.subject || "Portfolio Contact",
           message: data.message,
-          hp_field: data.website || "",
-          turnstile_token: "mock-token-dev",
+          honeypot: data.website || "",
+          turnstile_token: turnstileToken,
         }),
       });
       setIsSuccess(true);
+      setTurnstileToken("");
       reset();
     } catch (err: unknown) {
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        window.turnstile.reset(turnstileWidgetIdRef.current);
+        setTurnstileToken("");
+      }
       if (err instanceof ClientApiError) {
         setServerError(err.message);
       } else if (err instanceof Error) {
         setServerError(err.message);
       } else {
-        setServerError("Failed to send message. Please try again or reach out directly via email.");
+        setServerError(
+          "Failed to send message. Please try again or reach out directly via email."
+        );
       }
     }
   };
@@ -152,6 +250,12 @@ export const ContactForm: React.FC = () => {
           aria-invalid={!!errors.message}
         />
         {errors.message && <FieldError>{errors.message.message}</FieldError>}
+      </div>
+
+      {/* Cloudflare Turnstile Widget */}
+      <div className="space-y-1">
+        <div ref={turnstileContainerRef} className="min-h-[65px]" />
+        {turnstileError && <FieldError>{turnstileError}</FieldError>}
       </div>
 
       <Button

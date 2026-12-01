@@ -101,12 +101,12 @@ export default async function BlogPostPage({ params }: PageProps) {
   };
 
   return (
-    <article className="py-12 sm:py-20">
+    <article className="py-8 sm:py-16 lg:py-20">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 space-y-10">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 space-y-8 sm:space-y-10">
         {/* Navigation Back Link */}
         <div>
           <Link
@@ -133,12 +133,12 @@ export default async function BlogPostPage({ params }: PageProps) {
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-text leading-[1.1]">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-text leading-[1.12] break-words">
             {post.title}
           </h1>
 
           {post.excerpt && (
-            <p className="text-lg text-text-muted leading-relaxed font-normal">
+            <p className="text-base sm:text-lg text-text-muted leading-relaxed font-normal">
               {post.excerpt}
             </p>
           )}
@@ -153,8 +153,8 @@ export default async function BlogPostPage({ params }: PageProps) {
         </header>
 
         {/* Markdown Body */}
-        <div className="rounded-card border border-border bg-surface p-6 sm:p-10 shadow-card">
-          <div className="prose dark:prose-invert max-w-none text-text-muted leading-relaxed space-y-5">
+        <div className="rounded-card border border-border bg-surface p-5 sm:p-8 lg:p-10 shadow-card">
+          <div className="prose dark:prose-invert prose-sm sm:prose-base max-w-none text-text-muted leading-relaxed space-y-5 overflow-x-hidden break-words [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_code]:break-words">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
               {post.body_md}
             </ReactMarkdown>

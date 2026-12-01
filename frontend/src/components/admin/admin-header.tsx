@@ -33,41 +33,41 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-16 w-full border-b border-border bg-bg/85 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between">
+      <header className="sticky top-0 z-30 h-16 w-full border-b border-border bg-bg/85 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-2">
         {/* Left: Mobile hamburger & Screen Title / Breadcrumbs */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="md:hidden p-2 rounded-chip text-text-muted hover:text-text border border-border bg-surface"
+            className="md:hidden p-2 rounded-chip text-text-muted hover:text-text border border-border bg-surface shrink-0"
             aria-label="Open navigation drawer"
           >
             <Menu className="w-5 h-5" />
           </button>
 
           {breadcrumbs && breadcrumbs.length > 0 ? (
-            <nav className="flex items-center gap-1.5 text-xs sm:text-sm font-medium">
+            <nav className="flex items-center gap-1.5 text-xs sm:text-sm font-medium min-w-0 overflow-hidden">
               {breadcrumbs.map((b, i) => (
                 <React.Fragment key={b.label}>
-                  {i > 0 && <span className="text-text-muted/50 font-mono">/</span>}
+                  {i > 0 && <span className="text-text-muted/50 font-mono shrink-0">/</span>}
                   {b.href ? (
                     <Link
                       href={b.href}
-                      className="text-text-muted hover:text-text transition-colors"
+                      className="text-text-muted hover:text-text transition-colors shrink-0 hidden sm:inline"
                     >
                       {b.label}
                     </Link>
                   ) : (
-                    <span className="text-text font-bold">{b.label}</span>
+                    <span className="text-text font-bold truncate">{b.label}</span>
                   )}
                 </React.Fragment>
               ))}
             </nav>
           ) : (
-            <div className="flex items-center gap-2">
-              <span className="hidden sm:inline font-mono text-xs text-text-muted uppercase">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="hidden sm:inline font-mono text-xs text-text-muted uppercase shrink-0">
                 Admin /
               </span>
-              <h1 className="text-base sm:text-lg font-bold text-text truncate max-w-[200px] sm:max-w-none">
+              <h1 className="text-sm sm:text-lg font-bold text-text truncate">
                 {title}
               </h1>
             </div>
@@ -75,7 +75,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link
             href="/"
             target="_blank"

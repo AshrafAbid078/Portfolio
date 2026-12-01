@@ -55,6 +55,27 @@ describe("API Clients", () => {
       await expect(serverFetch("/public/unknown-project")).rejects.toThrow(ApiError);
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
+
+    it("retries sleeping API (503) with backoff and succeeds once awake", async () => {
+      const mockFetch = vi
+        .fn()
+        .mockResolvedValueOnce({ ok: false, status: 503 })
+        .mockResolvedValueOnce({ ok: false, status: 502 })
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          json: async () => ({ status: "ok" }),
+        });
+      global.fetch = mockFetch;
+
+      const result = await serverFetch<{ status: string }>("/public/site", {
+        maxRetries: 4,
+        initialBackoffMs: 5,
+      });
+
+      expect(result.status).toBe("ok");
+      expect(mockFetch).toHaveBeenCalledTimes(3);
+    });
   });
 });
 

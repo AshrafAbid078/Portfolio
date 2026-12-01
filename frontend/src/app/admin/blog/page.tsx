@@ -327,7 +327,7 @@ export default function AdminBlogPage() {
 
               {/* Mode toggle */}
               <div className="flex items-center gap-2">
-                <div className="hidden sm:flex items-center bg-white/5 rounded-lg p-0.5 border border-white/10">
+                <div className="flex items-center bg-white/5 rounded-lg p-0.5 border border-white/10">
                   <button
                     type="button"
                     onClick={() => setEditorMode("edit")}
@@ -340,7 +340,7 @@ export default function AdminBlogPage() {
                   <button
                     type="button"
                     onClick={() => setEditorMode("split")}
-                    className={`px-2.5 py-1 text-xs rounded-md ${
+                    className={`hidden md:inline-block px-2.5 py-1 text-xs rounded-md ${
                       editorMode === "split" ? "bg-primary text-primary-foreground font-semibold" : "text-muted-foreground"
                     }`}
                   >
@@ -496,11 +496,15 @@ export default function AdminBlogPage() {
               {/* Markdown Editor / Preview Split View */}
               <div className="space-y-2 pt-2">
                 <Label>Content (Markdown) *</Label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-[350px]">
+                <div
+                  className={`grid gap-4 ${
+                    editorMode === "split" ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
+                  }`}
+                >
                   {(editorMode === "edit" || editorMode === "split") && (
                     <Textarea
                       required
-                      className="h-full resize-none font-mono text-xs leading-relaxed"
+                      className="min-h-[260px] md:h-[350px] resize-none font-mono text-xs leading-relaxed"
                       value={editingPost.content_md || ""}
                       onChange={(e) =>
                         setEditingPost({ ...editingPost, content_md: e.target.value })
@@ -510,7 +514,7 @@ export default function AdminBlogPage() {
                   )}
 
                   {(editorMode === "preview" || editorMode === "split") && (
-                    <div className="h-full overflow-y-auto p-4 rounded-lg bg-black/30 border border-white/10 prose prose-invert prose-sm max-w-none">
+                    <div className="min-h-[260px] md:h-[350px] overflow-y-auto p-4 rounded-lg bg-black/30 border border-white/10 prose prose-invert prose-sm max-w-none break-words">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>
                         {editingPost.content_md || "*Preview will appear here...*"}
                       </ReactMarkdown>

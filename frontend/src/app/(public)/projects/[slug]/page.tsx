@@ -121,12 +121,12 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   };
 
   return (
-    <article className="py-12 sm:py-20">
+    <article className="py-8 sm:py-16 lg:py-20">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="mx-auto max-w-container px-4 sm:px-6 space-y-12">
+      <div className="mx-auto max-w-container px-4 sm:px-6 space-y-8 sm:space-y-12">
         {/* Navigation Back Link */}
         <div>
           <Link
@@ -153,19 +153,19 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             )}
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-text leading-[1.1]">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-text leading-[1.12] break-words">
             {project.title}
           </h1>
 
-          <p className="text-lg sm:text-xl text-text-muted leading-relaxed font-normal">
+          <p className="text-base sm:text-lg lg:text-xl text-text-muted leading-relaxed font-normal">
             {project.summary}
           </p>
 
           {/* Action links */}
-          <div className="flex flex-wrap items-center gap-3 pt-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-3">
             {project.live_url && (
-              <a href={project.live_url} target="_blank" rel="noopener noreferrer">
-                <Button variant="primary" size="md">
+              <a href={project.live_url} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
+                <Button variant="primary" size="md" className="w-full sm:w-auto">
                   <ExternalLink className="w-4 h-4 mr-2" />
                   Live Application
                 </Button>
@@ -173,8 +173,8 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             )}
 
             {project.repo_url && (
-              <a href={project.repo_url} target="_blank" rel="noopener noreferrer">
-                <Button variant="secondary" size="md">
+              <a href={project.repo_url} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
+                <Button variant="secondary" size="md" className="w-full sm:w-auto">
                   <Code2 className="w-4 h-4 mr-2" />
                   Source Code
                 </Button>
@@ -185,13 +185,13 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
         {/* Metrics Grid (Highlights & Quantifiable Performance) */}
         {project.metrics && project.metrics.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {project.metrics.map((metric, idx) => (
-              <SpotlightCard key={idx} className="p-5 text-center">
-                <span className="block font-mono text-2xl sm:text-3xl font-extrabold text-accent">
+              <SpotlightCard key={idx} className="p-4 sm:p-5 text-center">
+                <span className="block font-mono text-xl sm:text-3xl font-extrabold text-accent break-words">
                   {metric.value}
                 </span>
-                <span className="block text-xs font-mono uppercase tracking-wider text-text-muted mt-1">
+                <span className="block text-[11px] sm:text-xs font-mono uppercase tracking-wider text-text-muted mt-1 break-words">
                   {metric.label}
                 </span>
               </SpotlightCard>
@@ -233,15 +233,15 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         )}
 
         {/* Main Case Study Content & Highlights */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Column: Markdown Case Study */}
-          <div className="lg:col-span-8 rounded-card border border-border bg-surface p-6 sm:p-10 space-y-6 shadow-card">
-            <h2 className="text-xl sm:text-2xl font-bold text-text border-b border-border pb-4 font-mono">
+          <div className="lg:col-span-8 rounded-card border border-border bg-surface p-5 sm:p-8 lg:p-10 space-y-6 shadow-card min-w-0">
+            <h2 className="text-base sm:text-xl lg:text-2xl font-bold text-text border-b border-border pb-4 font-mono break-words">
               {"// ARCHITECTURAL OVERVIEW & IMPLEMENTATION"}
             </h2>
 
             {project.body_md ? (
-              <div className="prose dark:prose-invert max-w-none text-text-muted leading-relaxed space-y-4">
+              <div className="prose dark:prose-invert prose-sm sm:prose-base max-w-none text-text-muted leading-relaxed space-y-4 overflow-x-hidden break-words [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_code]:break-words">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                   {project.body_md}
                 </ReactMarkdown>
@@ -291,7 +291,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </div>
 
         {/* Prev / Next Project Footer Navigation */}
-        <div className="pt-8 border-t border-border flex items-center justify-between">
+        <div className="pt-8 border-t border-border flex flex-wrap items-center justify-between gap-4">
           {project.prev_slug ? (
             <Link
               href={`/projects/${project.prev_slug}`}

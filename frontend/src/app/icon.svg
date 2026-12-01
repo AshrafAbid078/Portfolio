@@ -1,0 +1,19 @@
+<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="brandGrad" x1="12" y1="14" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="55%" stop-color="#14b8a6" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="22" fill="#0f172a" />
+  <g transform="translate(8, 8) scale(0.84)">
+    <path d="M 29 36 L 9 52 L 24.5 64.5" stroke="url(#brandGrad)" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M 31 47 L 46 13 L 54 13 L 66.5 41.5" stroke="url(#brandGrad)" stroke-width="5.2" stroke-linecap="butt" stroke-linejoin="miter" />
+    <path d="M 21.5 69 L 13 88 L 27 88 L 50 36 L 56.5 50.5" stroke="url(#brandGrad)" stroke-width="5.2" stroke-linecap="butt" stroke-linejoin="miter" />
+    <path d="M 62.5 64 L 73 88 L 87 88 L 73 56" stroke="url(#brandGrad)" stroke-width="5.2" stroke-linecap="butt" stroke-linejoin="miter" />
+    <line x1="50.8" y1="63.9" x2="80.2" y2="40.1" stroke="url(#brandGrad)" stroke-width="5.2" stroke-linecap="round" />
+    <circle cx="47" cy="67" r="5.2" stroke="url(#brandGrad)" stroke-width="4.6" />
+    <circle cx="84" cy="37" r="5.2" stroke="url(#brandGrad)" stroke-width="4.6" />
+  </g>
+</svg>

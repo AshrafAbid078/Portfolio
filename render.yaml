@@ -1,0 +1,52 @@
+# Render Blueprint for Portfolio FastAPI Backend (100% Free Tier)
+# Docs: https://render.com/docs/blueprint-spec
+# Follow docs/DEPLOYMENT.md §5 for exact deployment steps.
+
+services:
+  - type: web
+    name: portfolio-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: APP_ENV
+        value: production
+      - key: SESSION_DAYS
+        value: "7"
+      - key: RATE_LIMIT_CONTACT
+        value: 5/hour
+      - key: MAIL_FROM
+        value: Portfolio <onboarding@resend.dev>
+      # Secrets & environment-specific URLs (set in Render Dashboard)
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: FRONTEND_REVALIDATE_URL
+        sync: false
+      - key: REVALIDATE_SECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: CONTACT_NOTIFY_EMAIL
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false

@@ -23,7 +23,7 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
     <div
       className={twMerge(
         clsx(
-          "flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 md:mb-12",
+          "flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-10 md:mb-12",
           align === "center" && "md:flex-col md:items-center text-center",
           className
         )
@@ -40,7 +40,7 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
           {title}
         </h2>
         {subtitle && (
-          <p className="mt-2 text-base text-text-muted max-w-2xl leading-relaxed">
+          <p className="mt-2 text-sm sm:text-base text-text-muted max-w-2xl leading-relaxed">
             {subtitle}
           </p>
         )}

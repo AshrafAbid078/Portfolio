@@ -40,9 +40,9 @@ export default function AdminDemosPage() {
   const [tagInput, setTagInput] = useState("");
   const [uploadingThumb, setUploadingThumb] = useState(false);
 
-  const { data: demosData, isLoading } = useQuery<{ items: DemoOut[]; total: number }>({
+  const { data: demosData, isLoading } = useQuery<DemoOut[] | { items: DemoOut[]; total: number }>({
     queryKey: ["admin", "demos"],
-    queryFn: () => clientFetch<{ items: DemoOut[]; total: number }>("/admin/demos?page_size=50"),
+    queryFn: () => clientFetch<DemoOut[] | { items: DemoOut[]; total: number }>("/admin/demos"),
   });
 
   const saveMutation = useMutation({
@@ -173,7 +173,7 @@ export default function AdminDemosPage() {
   };
 
   const hostValidation = checkEmbedHost(editingDemo?.embed_url);
-  const items = demosData?.items || [];
+  const items = Array.isArray(demosData) ? demosData : demosData?.items || [];
 
   return (
     <AdminShell

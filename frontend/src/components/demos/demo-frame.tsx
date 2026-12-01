@@ -32,17 +32,17 @@ export const DemoFrame: React.FC<DemoFrameProps> = ({
   return (
     <div className="rounded-card border border-border bg-surface overflow-hidden shadow-card">
       {/* Top Bar */}
-      <div className="flex items-center justify-between border-b border-border bg-bg-subtle px-4 py-2.5">
-        <div className="flex items-center gap-2">
-          <span className="flex h-2.5 w-2.5 rounded-full bg-border" />
-          <span className="flex h-2.5 w-2.5 rounded-full bg-border" />
-          <span className="flex h-2.5 w-2.5 rounded-full bg-border" />
-          <span className="ml-2 font-mono text-xs text-text-muted truncate max-w-[200px] sm:max-w-xs">
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-bg-subtle px-3 sm:px-4 py-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+          <span className="flex h-2.5 w-2.5 shrink-0 rounded-full bg-border" />
+          <span className="flex h-2.5 w-2.5 shrink-0 rounded-full bg-border" />
+          <span className="flex h-2.5 w-2.5 shrink-0 rounded-full bg-border" />
+          <span className="ml-1 sm:ml-2 font-mono text-xs text-text-muted truncate">
             {provider ? `[${provider.replace("_", " ")}]` : ""} {title}
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {isLoaded && (
             <button
               onClick={() => {
@@ -84,9 +84,9 @@ export const DemoFrame: React.FC<DemoFrameProps> = ({
       </div>
 
       {/* Frame Container */}
-      <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full bg-bg-subtle flex items-center justify-center overflow-hidden">
+      <div className="relative min-h-[260px] sm:min-h-0 aspect-[4/3] sm:aspect-[16/9] w-full bg-bg-subtle flex items-center justify-center overflow-hidden">
         {!isLoaded ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-4 sm:p-6 text-center">
             {thumbnailUrl && (
               <img
                 src={thumbnailUrl}
@@ -94,13 +94,13 @@ export const DemoFrame: React.FC<DemoFrameProps> = ({
                 className="absolute inset-0 w-full h-full object-cover opacity-20 filter blur-[1px]"
               />
             )}
-            <div className="relative z-10 max-w-md space-y-4">
-              <div className="w-14 h-14 rounded-full bg-accent/15 border border-accent/30 text-accent flex items-center justify-center mx-auto shadow-soft group-hover:scale-105 transition-transform">
-                <Play className="w-6 h-6 ml-0.5" />
+            <div className="relative z-10 max-w-md space-y-3 sm:space-y-4">
+              <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-accent/15 border border-accent/30 text-accent flex items-center justify-center mx-auto shadow-soft group-hover:scale-105 transition-transform">
+                <Play className="w-5 h-5 sm:w-6 sm:h-6 ml-0.5" />
               </div>
               <div>
-                <h4 className="text-lg font-bold text-text">{title}</h4>
-                <p className="text-xs text-text-muted mt-1">
+                <h4 className="text-base sm:text-lg font-bold text-text">{title}</h4>
+                <p className="text-xs text-text-muted mt-1 leading-relaxed">
                   Click to launch live sandboxed interactive environment. Space may take ~15s to wake up if asleep.
                 </p>
               </div>

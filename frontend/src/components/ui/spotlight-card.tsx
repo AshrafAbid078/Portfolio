@@ -23,18 +23,18 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
     setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
   };
 
+  const hasFullHeight = className?.includes("h-full");
+
   return (
     <div
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={twMerge(
-        clsx(
-          "relative p-[1px] rounded-card overflow-hidden transition-all duration-200 group cursor-pointer",
-          "hover:-translate-y-1 hover:shadow-soft",
-          className
-        )
+      className={clsx(
+        "relative p-[1px] rounded-card overflow-hidden transition-all duration-200 group cursor-pointer",
+        "md:hover:-translate-y-1 hover:shadow-soft",
+        hasFullHeight && "h-full"
       )}
       {...props}
     >
@@ -51,7 +51,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
       <div className="absolute inset-0 bg-border pointer-events-none rounded-card" />
 
       {/* 2. Inner Card Surface with Focused Inner Spotlight */}
-      <div className="relative z-10 h-full w-full rounded-[11px] bg-surface p-6 overflow-hidden">
+      <div className="relative z-10 h-full w-full rounded-[11px] bg-surface overflow-hidden">
         {/* Focused Inner Spotlight Layer */}
         <div
           className="pointer-events-none absolute -inset-px transition-opacity duration-300"
@@ -61,7 +61,9 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
           }}
         />
 
-        <div className="relative z-10">{children}</div>
+        <div className={twMerge("relative z-10 h-full w-full p-4 sm:p-6", className)}>
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -27,7 +27,7 @@ export default async function ProjectsPage() {
   }
 
   return (
-    <div className="py-12 sm:py-20">
+    <div className="py-8 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-container px-4 sm:px-6">
         <SectionHeading
           badge="Engineering Index"

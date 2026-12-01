@@ -2,8 +2,11 @@
 
 import React, { useState, useMemo } from "react";
 import { Search, FolderGit2 } from "lucide-react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { ProjectCard } from "@/components/projects/project-card";
 import { Input } from "@/components/ui/form";
+import { MOTION_EASE } from "@/components/motion/motion-provider";
 import { components } from "@/lib/api/types.gen";
 
 type ProjectCardData = components["schemas"]["ProjectCard"];
@@ -47,21 +50,31 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ initialProjects }) =
     <div className="space-y-8">
       {/* Controls: Search & Category Filter Pills */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-        {/* Category Filter Pills */}
+        {/* Category Filter Pills with Sliding Motion Indicator */}
         <div className="flex flex-wrap items-center gap-2">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-chip text-xs font-mono capitalize transition-all ${
-                selectedCategory === cat
-                  ? "bg-accent text-accent-fg font-semibold shadow-soft"
-                  : "bg-surface border border-border text-text-muted hover:text-text hover:bg-bg-subtle"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+          {categories.map((cat) => {
+            const isSelected = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`relative px-3.5 py-1.5 rounded-chip text-xs font-mono capitalize transition-colors ${
+                  isSelected
+                    ? "text-accent-fg font-semibold"
+                    : "bg-surface border border-border text-text-muted hover:text-text hover:bg-bg-subtle"
+                }`}
+              >
+                {isSelected && (
+                  <m.span
+                    layoutId="activeProjectCategoryPill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-chip bg-accent shadow-soft"
+                  />
+                )}
+                <span className="relative z-10">{cat}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Search Input */}
@@ -78,11 +91,29 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ initialProjects }) =
 
       {/* Grid of Projects */}
       {filteredProjects.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProjects.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
-          ))}
-        </div>
+        <m.div
+          layout
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project, idx) => (
+              <m.div
+                key={project.slug}
+                layout
+                initial={{ opacity: 0, y: 14, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{
+                  duration: 0.32,
+                  delay: Math.min(idx * 0.04, 0.2),
+                  ease: MOTION_EASE,
+                }}
+              >
+                <ProjectCard project={project} />
+              </m.div>
+            ))}
+          </AnimatePresence>
+        </m.div>
       ) : (
         <div className="rounded-card border border-border bg-surface p-12 text-center space-y-3">
           <div className="w-12 h-12 rounded-full bg-accent/10 text-accent flex items-center justify-center mx-auto">

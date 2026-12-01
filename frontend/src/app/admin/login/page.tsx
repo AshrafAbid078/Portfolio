@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Lock, Mail, Loader2, AlertCircle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label, FieldError } from "@/components/ui/form";
+import { BrandMark } from "@/components/ui/brand-logo";
 import { loginAdmin } from "@/lib/auth";
 import { ClientApiError } from "@/lib/api/client";
 
@@ -50,8 +51,8 @@ function LoginForm() {
   return (
     <div className="w-full max-w-md space-y-6 rounded-card border border-border bg-surface p-8 sm:p-10 shadow-card">
       <div className="text-center space-y-2">
-        <div className="w-12 h-12 rounded-full bg-accent/15 border border-accent/25 text-accent flex items-center justify-center mx-auto shadow-soft">
-          <Lock className="w-6 h-6" />
+        <div className="w-14 h-14 rounded-2xl bg-bg-subtle border border-border flex items-center justify-center mx-auto shadow-soft">
+          <BrandMark className="w-10 h-10" />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-text">
           Admin Sign In

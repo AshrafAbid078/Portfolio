@@ -64,7 +64,7 @@ export default function AdminToolsPage() {
   const handleExport = async () => {
     setIsExporting(true);
     try {
-      const res = await fetch("/backend/tools/export", {
+      const res = await fetch("/backend/admin/tools/export", {
         headers: { "X-Requested-With": "portfolio-admin" },
         credentials: "include",
       });

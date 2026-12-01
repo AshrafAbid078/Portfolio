@@ -6,6 +6,7 @@ import { components } from "@/lib/api/types.gen";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { DemoFrame } from "@/components/demos/demo-frame";
 import { Chip } from "@/components/ui/chip";
+import { Reveal, StaggerContainer, StaggerItem } from "@/components/motion/primitives";
 
 type MLDemoOut = components["schemas"]["MLDemoOut"];
 
@@ -36,15 +37,17 @@ export default async function DemosPage() {
   }
 
   return (
-    <div className="py-12 sm:py-20">
-      <div className="mx-auto max-w-container px-4 sm:px-6 space-y-12">
-        <SectionHeading
-          badge="Live Sandboxes"
-          title="Interactive ML Demos"
-          subtitle="Explore machine learning models running in production environments. Click to launch sandboxed containers."
-        />
+    <div className="py-8 sm:py-16 lg:py-20">
+      <div className="mx-auto max-w-container px-4 sm:px-6 space-y-8 sm:space-y-12">
+        <Reveal>
+          <SectionHeading
+            badge="Live Sandboxes"
+            title="Interactive ML Demos"
+            subtitle="Explore machine learning models running in production environments. Click to launch sandboxed containers."
+          />
+        </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <StaggerContainer className="grid grid-cols-1 lg:grid-cols-2 gap-10">
           {demos.map((demo) => {
             const tags: string[] = Array.isArray(demo.tags)
               ? demo.tags
@@ -52,7 +55,7 @@ export default async function DemosPage() {
               ? (demo.tags as string).split(" ").filter(Boolean)
               : [];
             return (
-              <div key={demo.id} className="space-y-4">
+              <StaggerItem key={demo.id} className="space-y-4">
                 <DemoFrame
                   title={demo.title}
                   embedUrl={demo.embed_url || ""}
@@ -77,10 +80,10 @@ export default async function DemosPage() {
                     </div>
                   )}
                 </div>
-              </div>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerContainer>
       </div>
     </div>
   );

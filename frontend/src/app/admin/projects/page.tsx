@@ -241,10 +241,11 @@ export default function AdminProjectsPage() {
   });
 
   // Query demos for demo select dropdown
-  const { data: demosData } = useQuery<{ items: DemoOut[] }>({
+  const { data: demosData } = useQuery<DemoOut[] | { items: DemoOut[] }>({
     queryKey: ["admin", "demos", "select"],
-    queryFn: () => clientFetch<{ items: DemoOut[] }>("/admin/demos?page_size=50"),
+    queryFn: () => clientFetch<DemoOut[] | { items: DemoOut[] }>("/admin/demos"),
   });
+  const demoOptions = Array.isArray(demosData) ? demosData : demosData?.items || [];
 
   // Publish toggle mutation
   const publishMutation = useMutation({
@@ -584,8 +585,8 @@ export default function AdminProjectsPage() {
 
       {/* Project Editor Modal */}
       {isModalOpen && editingProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto">
-          <div className="relative w-full max-w-3xl my-8 bg-card border border-white/10 rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm overflow-y-auto">
+          <div className="relative w-full max-w-3xl my-4 sm:my-8 bg-card border border-white/10 rounded-2xl shadow-2xl p-4 sm:p-8 space-y-6 max-h-[92vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <div>
@@ -761,7 +762,7 @@ export default function AdminProjectsPage() {
                     className="w-full h-10 px-3 bg-white/5 border border-white/10 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                   >
                     <option value="" className="bg-neutral-900">None</option>
-                    {demosData?.items?.map((demo) => (
+                    {demoOptions.map((demo) => (
                       <option key={demo.id} value={demo.id} className="bg-neutral-900">
                         {demo.title} ({demo.provider})
                       </option>
@@ -773,15 +774,15 @@ export default function AdminProjectsPage() {
               {/* Cover Image Upload */}
               <div className="space-y-2">
                 <Label>Cover Image</Label>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                   {editingProject.cover_image_url && (
                     <img
                       src={editingProject.cover_image_url}
                       alt="Cover Preview"
-                      className="w-20 h-14 rounded-lg object-cover border border-white/10"
+                      className="w-20 h-14 rounded-lg object-cover border border-white/10 shrink-0"
                     />
                   )}
-                  <div className="flex-1 flex items-center gap-2">
+                  <div className="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <Input
                       type="url"
                       value={editingProject.cover_image_url || ""}

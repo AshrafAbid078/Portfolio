@@ -3,10 +3,15 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowUpRight, Download } from "lucide-react";
+import { Menu, X, Download } from "lucide-react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { AccentToggle } from "@/components/ui/accent-toggle";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/ui/brand-logo";
+import { ScrollProgressBar } from "@/components/motion/primitives";
+import { MOTION_EASE } from "@/components/motion/motion-provider";
 
 export interface HeaderProps {
   profileName?: string;
@@ -34,30 +39,30 @@ export const Header: React.FC<HeaderProps> = ({
   ].filter((item) => item.show);
 
   const cleanProfileName =
-    !profileName || profileName.startsWith("TODO:") ? "Ashraf Abid" : profileName;
-  const initialLetter = cleanProfileName.charAt(0).toUpperCase();
+    !profileName || profileName.startsWith("TODO:") ? "Ashrafuzzaman Abid" : profileName;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-bg/85 backdrop-blur-md transition-colors">
-      <div className="mx-auto flex h-16 max-w-container items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-container items-center justify-between gap-2 sm:gap-4 px-4 sm:px-6">
         {/* Brand */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 font-bold tracking-tight text-text hover:text-accent transition-colors shrink-0 mr-4 sm:mr-6 lg:mr-8"
+          className="flex items-center min-w-0 lg:shrink-0 lg:mr-6 group"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-chip bg-accent text-accent-fg font-mono text-sm font-semibold shadow-soft">
-            {initialLetter}
-          </span>
-          <span className="text-base sm:text-lg font-bold">{cleanProfileName}</span>
+          <BrandLogo
+            name={cleanProfileName}
+            markClassName="h-8 w-8 sm:h-9 sm:w-9 group-hover:scale-105 transition-transform"
+            textClassName="text-xs sm:text-sm lg:text-base"
+          />
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium text-text-muted">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-sm font-medium text-text-muted">
           {navItems.map((item) => (
             <Link
               key={item.label}
               href={item.href}
-              className="hover:text-text transition-colors whitespace-nowrap"
+              className="relative py-1 hover:text-text transition-colors whitespace-nowrap after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-full after:bg-accent after:origin-left after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-200"
             >
               {item.label}
             </Link>
@@ -65,76 +70,73 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Right Actions */}
-        <div className="hidden md:flex items-center gap-3">
-          <Link
-            href="/resume"
-            target="_blank"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted hover:text-text px-3 py-1.5 rounded-chip border border-border bg-surface hover:bg-bg-subtle transition-colors"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Resume
-          </Link>
-
+        <div className="hidden lg:flex items-center gap-3 shrink-0">
           <AccentToggle />
           <ThemeToggle />
 
-          <Link href={isHome ? "#contact" : "/#contact"}>
+          <Link href="/resume" target="_blank">
             <Button variant="primary" size="sm">
-              Contact
+              <Download className="w-3.5 h-3.5" />
+              Resume
             </Button>
           </Link>
         </div>
 
-        {/* Mobile Hamburger Button */}
-        <div className="flex md:hidden items-center gap-2">
+        {/* Mobile / Tablet Hamburger Button */}
+        <div className="flex lg:hidden items-center gap-2 shrink-0">
           <AccentToggle />
           <ThemeToggle />
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
             className="p-2 rounded-chip text-text-muted hover:text-text border border-border bg-surface"
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown */}
-      {mobileOpen && (
-        <div className="md:hidden border-b border-border bg-bg/95 backdrop-blur-lg px-4 py-6 space-y-4">
-          <nav className="flex flex-col space-y-3 text-base font-medium">
-            {navItems.map((item) => (
+      {/* Scroll Progress Hairline */}
+      <ScrollProgressBar />
+
+      {/* Mobile / Tablet Menu Dropdown */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <m.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: MOTION_EASE }}
+            className="lg:hidden border-b border-border bg-bg/95 backdrop-blur-lg px-4 py-5 space-y-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
+          >
+            <nav className="flex flex-col space-y-3 text-base font-medium">
+              {navItems.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="py-1 text-text-muted hover:text-text transition-colors"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <div className="pt-4 border-t border-border flex flex-col gap-3">
               <Link
-                key={item.label}
-                href={item.href}
+                href="/resume"
+                target="_blank"
                 onClick={() => setMobileOpen(false)}
-                className="py-1 text-text-muted hover:text-text transition-colors"
               >
-                {item.label}
+                <Button variant="primary" size="md" className="w-full">
+                  <Download className="w-4 h-4" />
+                  Download Resume
+                </Button>
               </Link>
-            ))}
-          </nav>
-          <div className="pt-4 border-t border-border flex flex-col gap-3">
-            <Link
-              href="/resume"
-              target="_blank"
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center justify-center gap-1.5 text-sm font-semibold py-2 rounded-chip border border-border bg-surface"
-            >
-              <Download className="w-4 h-4" />
-              Download Resume
-            </Link>
-            <Link
-              href={isHome ? "#contact" : "/#contact"}
-              onClick={() => setMobileOpen(false)}
-            >
-              <Button variant="primary" size="md" className="w-full">
-                Get in Touch
-              </Button>
-            </Link>
-          </div>
-        </div>
-      )}
+            </div>
+          </m.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

@@ -44,7 +44,7 @@ export default function AdminDashboardPage() {
 
   const { data, isLoading, refetch } = useQuery<DashboardData>({
     queryKey: ["admin", "dashboard"],
-    queryFn: () => clientFetch<DashboardData>("/admin/tools/dashboard"),
+    queryFn: () => clientFetch<DashboardData>("/admin/dashboard"),
   });
 
   const revalidateMutation = useMutation({
@@ -324,13 +324,15 @@ export default function AdminDashboardPage() {
               <div className="flex items-center justify-between border-b border-border pb-2.5">
                 <span className="text-text-muted">Broken Link Monitor</span>
                 <span className="font-mono">
-                  {data?.broken_links === 0 ? (
+                  {isLoading || data === undefined ? (
+                    <span className="text-text-muted">Checking...</span>
+                  ) : data.broken_links === 0 ? (
                     <span className="text-success flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5" /> 0 Issues
                     </span>
                   ) : (
                     <span className="text-warning flex items-center gap-1">
-                      <AlertTriangle className="w-3.5 h-3.5" /> {data?.broken_links} Broken
+                      <AlertTriangle className="w-3.5 h-3.5" /> {data.broken_links} Broken
                     </span>
                   )}
                 </span>

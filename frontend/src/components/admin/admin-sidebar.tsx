@@ -3,9 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandMark } from "@/components/ui/brand-logo";
 import {
   LayoutDashboard,
   User,
+  Share2,
   FolderGit2,
   Terminal,
   Briefcase,
@@ -48,6 +50,11 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       label: "Profile",
       href: "/admin/profile",
       icon: <User className="w-4 h-4" />,
+    },
+    {
+      label: "Social Links",
+      href: "/admin/social-links",
+      icon: <Share2 className="w-4 h-4" />,
     },
     {
       label: "Projects",
@@ -107,9 +114,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       {/* Brand Top Bar */}
       <div className="h-16 px-6 border-b border-border flex items-center justify-between">
         <Link href="/admin" className="flex items-center gap-2.5 font-bold tracking-tight text-text">
-          <span className="flex h-7 w-7 items-center justify-center rounded-chip bg-accent text-accent-fg font-mono text-xs font-bold shadow-soft">
-            A
-          </span>
+          <BrandMark className="h-8 w-8" />
           <span className="text-sm font-mono uppercase tracking-wider">PORTFOLIO OS</span>
         </Link>
       </div>

@@ -4,6 +4,7 @@ import "@/styles/globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AccentProvider } from "@/components/accent-provider";
 import { GlobalSpotlight } from "@/components/ui/global-spotlight";
+import { MotionProvider } from "@/components/motion/motion-provider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -40,7 +41,10 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-bg text-text antialiased selection:bg-accent selection:text-accent-fg">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen overflow-x-clip bg-bg text-text antialiased selection:bg-accent selection:text-accent-fg"
+      >
         {/* Accessible skip link */}
         <a
           href="#main-content"
@@ -55,8 +59,10 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AccentProvider>
-            <GlobalSpotlight />
-            {children}
+            <MotionProvider>
+              <GlobalSpotlight />
+              {children}
+            </MotionProvider>
           </AccentProvider>
         </ThemeProvider>
       </body>

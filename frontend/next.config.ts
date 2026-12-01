@@ -63,8 +63,21 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Deny framing and indexing for admin routes
-        source: "/admin/(.*)",
+        // Deny framing and indexing for all admin routes (root + subpaths)
+        source: "/admin",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "DENY",
+          },
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
+          },
+        ],
+      },
+      {
+        source: "/admin/:path*",
         headers: [
           {
             key: "X-Frame-Options",

@@ -186,12 +186,12 @@ export default function AdminExperiencePage() {
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex items-center gap-2 border-b border-white/10 pb-3">
+        <div className="flex items-center gap-2 border-b border-white/10 pb-3 overflow-x-auto scrollbar-none">
           {["all", "work", "education", "certification", "achievement"].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors shrink-0 ${
                 activeTab === tab
                   ? "bg-primary text-primary-foreground font-semibold"
                   : "bg-white/5 text-muted-foreground hover:text-foreground hover:bg-white/10"
