@@ -80,7 +80,7 @@ Left: name (wordmark). Center/right: anchor links for visible sections. Right: t
 1. **Hero** — 2-column desktop (text left, photo right, rounded-2xl, subtle border); stacked on mobile (photo first, small).
    - Availability badge (e.g., "Open to work") → H1 name/headline → 1–2 line tagline → CTAs: *View projects*, *Download resume*, *Contact* → social icon row.
    - Under CTAs: a thin "stack strip" of 6–8 key tech icons.
-2. **About** — 2/3 prose + 1/3 quick facts card (location, focus areas, years of experience, availability, email).
+2. **About** — editable title, subtitle, Markdown story, and quick facts. The desktop layout uses 2/3 prose and 1/3 facts when both cards have content. Experience uses the saved career start date. Location, public email, and availability use the saved profile fields.
 3. **Featured Projects** — grid 3 cols (2 tablet, 1 mobile), up to 6 featured + "View all projects →".
 4. **Skills** — category blocks in 2–3 column grid.
 5. **Experience** — timeline; tabs (Work / Education / Certifications) only if multiple kinds exist.
@@ -94,7 +94,9 @@ Left: name (wordmark). Center/right: anchor links for visible sections. Right: t
 Page title, filter pills (category), optional search, responsive grid, empty state. Sorting: featured first, then recent.
 
 ### 4.4 `/projects/[slug]`
-Back link → title + status badge → summary → meta row (role, dates, category) → action buttons (Live, Code, Demo) → cover/gallery → sections: Overview, Problem, Solution (Markdown), Highlights (bullets), Metrics (stat cards, esp. ML), Tech stack chips → prev/next project.
+Back link → lead section with title, status, category, summary, optional role and dates, action links, and tech stack. The cover screenshot sits beside the lead on desktop and follows it on mobile. When the cover is empty, the lead uses a single column.
+
+The Overview displays the project's case-study Markdown. Key Features sits beside it when highlights are available. Results, Screenshots, an interactive demo, and previous/next links appear when their fields are populated.
 
 ### 4.5 `/demos`
 Grid of demo cards; detail inline with DemoFrame. Never auto-load iframes.

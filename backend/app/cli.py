@@ -51,15 +51,10 @@ async def seed_data(sample: bool = False) -> None:
                 headline="TODO: Full-Stack Developer & AI/ML Engineer",
                 tagline="Building robust web applications and intelligent systems.",
                 short_bio="Passionate engineer focusing on modern full-stack architecture and machine learning.",
-                about_md="## About Me\n\nTODO: Write your professional story here.",
                 location="TODO: City, Country",
                 public_email=settings.ADMIN_EMAIL,
                 availability="open_to_work",
                 availability_note="Available for full-time and high-impact contract roles.",
-                quick_facts=[
-                    {"label": "Focus", "value": "Next.js, FastAPI, PyTorch"},
-                    {"label": "Education", "value": "B.Sc. in Computer Science"},
-                ],
             )
             db.add(profile)
             print("[seed] Created singleton Profile (id=1)")

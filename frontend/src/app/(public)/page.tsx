@@ -27,6 +27,7 @@ import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { ProjectCard } from "@/components/projects/project-card";
 import { DemoFrame } from "@/components/demos/demo-frame";
 import { ContactForm } from "@/components/home/contact-form";
+import { AboutSection } from "@/components/home/about-section";
 import {
   HeroEntrance,
   HeroItem,
@@ -44,13 +45,6 @@ import {
 } from "@/components/ui/social-icons";
 
 type PublicHomeResponse = components["schemas"]["PublicHomeResponse"];
-
-function getYearsExperience(startedOn?: string | null): string {
-  if (!startedOn) return "4+ years";
-  const start = new Date(startedOn);
-  const diff = (Date.now() - start.getTime()) / (1000 * 60 * 60 * 24 * 365.25);
-  return `${Math.max(1, Math.floor(diff))}+ years`;
-}
 
 export default async function HomePage() {
   let homeData: PublicHomeResponse | null = null;
@@ -334,97 +328,7 @@ export default async function HomePage() {
       {/* ========================================================================= */}
       {/* 2. ABOUT & QUICK FACTS SECTION                                            */}
       {/* ========================================================================= */}
-      <section id="about" className="scroll-mt-24">
-        <div className="mx-auto max-w-container px-4 sm:px-6">
-          <Reveal>
-            <SectionHeading
-              badge="About Me"
-              title="Engineering Background & Focus"
-              subtitle="Bridging the gap between robust systems engineering and cutting-edge machine learning."
-            />
-          </Reveal>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left 2/3: About Prose */}
-            <Reveal className="lg:col-span-8 rounded-card border border-border bg-surface p-5 sm:p-8 space-y-5 shadow-card">
-              <h3 className="text-lg sm:text-xl font-bold text-text">
-                Crafting dependable digital software with craft and intention.
-              </h3>
-              <div className="text-text-muted leading-relaxed space-y-4 text-sm sm:text-base">
-                <p>
-                  I am a passionate software engineer focused on high-throughput backend architecture, reliable API design, and deploying intelligent machine learning solutions into production.
-                </p>
-                <p>
-                  With deep experience across Python and modern TypeScript ecosystems, I care about developer ergonomics, strict type safety, zero-dependency minimalism where possible, and micro-interactions that elevate the overall user experience.
-                </p>
-                <p>
-                  Whether architecting asynchronous message queues, optimizing deep learning inference pipelines, or building delightful frontend interfaces, I believe in software that performs flawlessly under load and is built to last.
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-border flex flex-wrap items-center gap-4 sm:gap-6 text-sm text-text-muted">
-                <div className="flex items-center gap-2 min-w-0">
-                  <MapPin className="w-4 h-4 text-accent shrink-0" />
-                  <span>{profile?.location || "Dhaka, Bangladesh"}</span>
-                </div>
-                <div className="flex items-center gap-2 min-w-0">
-                  <Mail className="w-4 h-4 text-accent shrink-0" />
-                  <span className="break-all">{profile?.public_email || "ashraf.abid0849@gmail.com"}</span>
-                </div>
-              </div>
-            </Reveal>
-
-            {/* Right 1/3: Quick Facts Card */}
-            <Reveal delay={0.1} className="lg:col-span-4">
-              <SpotlightCard>
-                <h3 className="font-mono text-xs uppercase tracking-wider font-bold text-text-muted mb-4">
-                  {"// QUICK PROFILE METRICS"}
-                </h3>
-
-                <div className="space-y-4">
-                  <div>
-                    <span className="text-xs text-text-muted block">Experience</span>
-                    <span className="text-lg font-bold text-text font-mono">
-                      {getYearsExperience(profile?.started_career_on)}
-                    </span>
-                  </div>
-
-                  <div className="border-t border-border pt-3">
-                    <span className="text-xs text-text-muted block">Education</span>
-                    <span className="text-sm font-semibold text-text">
-                      B.Sc. in Computer Science & Engineering
-                    </span>
-                  </div>
-
-                  <div className="border-t border-border pt-3">
-                    <span className="text-xs text-text-muted block">Primary Specialization</span>
-                    <span className="text-sm font-semibold text-text">
-                      Full-Stack Architecture & AI/ML
-                    </span>
-                  </div>
-
-                  <div className="border-t border-border pt-3">
-                    <span className="text-xs text-text-muted block">Current Status</span>
-                    <div className="flex items-center gap-2 mt-1">
-                      <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-                      <span className="text-xs font-semibold text-text">
-                        {availabilityLabel}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="border-t border-border pt-3">
-                    <span className="text-xs text-text-muted block">Location / Timezone</span>
-                    <span className="text-sm font-semibold text-text">
-                      {profile?.location || "Dhaka, Bangladesh"} (UTC+6)
-                    </span>
-                  </div>
-                </div>
-              </SpotlightCard>
-            </Reveal>
-          </div>
-        </div>
-      </section>
+      <AboutSection profile={profile} />
 
       {/* ========================================================================= */}
       {/* 3. FEATURED PROJECTS SECTION                                              */}

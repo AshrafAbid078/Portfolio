@@ -28,6 +28,10 @@ async def test_admin_profile_crud(
             "full_name": "Alice Engineer",
             "headline": "Lead AI Architect",
             "tagline": "Crafting scalable models and apps",
+            "about_title": "Engineering approach",
+            "about_intro": "A short introduction",
+            "about_md": "## Sample background\n\nExample profile text.",
+            "started_career_on": "2020-06-15",
             "availability": "open_to_work",
             "quick_facts": [{"label": "Experience", "value": "7+ Years"}],
         },
@@ -37,6 +41,14 @@ async def test_admin_profile_crud(
     assert data["full_name"] == "Alice Engineer"
     assert data["headline"] == "Lead AI Architect"
     assert len(data["quick_facts"]) == 1
+
+    public_home = await auth_client.get("/api/v1/public/home")
+    assert public_home.status_code == 200
+    public_profile = public_home.json()["profile"]
+    for key in ("about_title", "about_intro", "about_md", "started_career_on", "quick_facts"):
+        assert public_profile[key] == data[key]
+    assert public_profile["about_title"] == "Engineering approach"
+    assert public_profile["about_intro"] == "A short introduction"
 
 
 @pytest.mark.asyncio
