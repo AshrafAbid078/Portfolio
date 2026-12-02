@@ -45,6 +45,7 @@ import { components } from "@/lib/api/types.gen";
 
 type ProjectOut = components["schemas"]["ProjectOut"];
 type ProjectIn = components["schemas"]["ProjectIn"];
+type ProjectGalleryItem = components["schemas"]["ProjectGalleryItem"];
 type DemoOut = components["schemas"]["MLDemoOut"];
 
 const CATEGORIES = [
@@ -722,6 +723,33 @@ export default function AdminProjectsPage() {
                 </div>
               </div>
 
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="proj-start">Start date</Label>
+                  <Input
+                    id="proj-start"
+                    name="started_on"
+                    type="date"
+                    value={editingProject.started_on ?? ""}
+                    onChange={(event) =>
+                      setEditingProject({ ...editingProject, started_on: event.target.value || null })
+                    }
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="proj-end">End date</Label>
+                  <Input
+                    id="proj-end"
+                    name="ended_on"
+                    type="date"
+                    value={editingProject.ended_on ?? ""}
+                    onChange={(event) =>
+                      setEditingProject({ ...editingProject, ended_on: event.target.value || null })
+                    }
+                  />
+                </div>
+              </div>
+
               {/* Links & Demo */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
@@ -771,9 +799,8 @@ export default function AdminProjectsPage() {
                 </div>
               </div>
 
-              {/* Cover Image Upload */}
               <div className="space-y-2">
-                <Label>Cover Image</Label>
+                <Label htmlFor="proj-cover">Cover screenshot</Label>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                   {editingProject.cover_image_url && (
                     <img
@@ -784,33 +811,108 @@ export default function AdminProjectsPage() {
                   )}
                   <div className="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <Input
+                      id="proj-cover"
+                      name="cover_image_url"
                       type="url"
+                      aria-describedby="proj-cover-help"
+                      maxLength={2048}
                       value={editingProject.cover_image_url || ""}
                       onChange={(e) =>
                         setEditingProject({ ...editingProject, cover_image_url: e.target.value || null })
                       }
-                      placeholder="Paste image URL or upload..."
+                      placeholder="Paste a Cloudinary URL…"
                     />
                     <label className="cursor-pointer shrink-0">
                       <input
                         type="file"
                         accept="image/png,image/jpeg,image/webp,image/avif"
-                        className="hidden"
+                      className="peer sr-only"
                         onChange={handleCoverUpload}
                         disabled={uploadingCover}
                       />
-                      <span className="inline-flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 text-foreground text-xs font-medium rounded-lg border border-white/10 transition-colors">
+                      <span className="inline-flex min-h-10 items-center gap-1.5 rounded-chip border border-border bg-surface px-3 py-2 text-sm font-medium text-text transition-colors hover:bg-bg-subtle peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                         {uploadingCover ? (
                           <Loader2 className="w-4 h-4 animate-spin text-primary" />
                         ) : (
                           <Upload className="w-4 h-4" />
                         )}
-                        Upload
+                        Upload cover
                       </span>
                     </label>
                   </div>
                 </div>
+                <p id="proj-cover-help" className="text-sm text-text-muted">
+                  The cover sits beside the project summary. Use a screenshot around 16:10.
+                </p>
               </div>
+
+              <fieldset className="space-y-3 border-t border-border pt-3">
+                <legend className="pr-3 text-sm font-medium text-text">Screenshot gallery</legend>
+                <p className="text-sm text-text-muted">
+                  Paste image URLs from your Media Library. Gallery images appear below the case study.
+                </p>
+
+                {(editingProject.gallery ?? []).map((image, index) => (
+                  <div key={index} className="grid gap-3 rounded-card border border-border p-3 sm:grid-cols-2">
+                    {([
+                      { field: "url", label: "Image URL", type: "url", maxLength: 2048 },
+                      { field: "alt", label: "Image description", type: "text", maxLength: 120 },
+                    ] as const).map(({ field, label, type, maxLength }) => (
+                      <div key={field}>
+                        <Label htmlFor={`proj-gallery-${index}-${field}`}>{label} {index + 1}</Label>
+                        <Input
+                          id={`proj-gallery-${index}-${field}`}
+                          name={`gallery[${index}].${field}`}
+                          type={type}
+                          required={field === "url"}
+                          maxLength={maxLength}
+                          autoComplete="off"
+                          value={image[field]}
+                          onChange={(event) => {
+                            const value = event.target.value;
+                            setEditingProject({
+                              ...editingProject,
+                              gallery: editingProject.gallery?.map(
+                                (item, itemIndex): ProjectGalleryItem =>
+                                  itemIndex === index ? { ...item, [field]: value } : item,
+                              ),
+                            });
+                          }}
+                        />
+                      </div>
+                    ))}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="w-fit"
+                      onClick={() =>
+                        setEditingProject({
+                          ...editingProject,
+                          gallery: editingProject.gallery?.filter((_, itemIndex) => itemIndex !== index),
+                        })
+                      }
+                    >
+                      Remove screenshot {index + 1}
+                    </Button>
+                  </div>
+                ))}
+
+                {(editingProject.gallery?.length ?? 0) < 12 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                      setEditingProject({
+                        ...editingProject,
+                        gallery: [...(editingProject.gallery ?? []), { url: "", alt: "" }],
+                      })
+                    }
+                  >
+                    <Plus className="size-4" aria-hidden="true" />
+                    Add screenshot
+                  </Button>
+                )}
+              </fieldset>
 
               {/* Tech Stack Chips */}
               <div className="space-y-2">
@@ -940,16 +1042,21 @@ export default function AdminProjectsPage() {
 
               {/* Markdown Description */}
               <div>
-                <Label htmlFor="proj-desc">Detailed Case Study (Markdown)</Label>
+                <Label htmlFor="proj-desc">Case study (Markdown)</Label>
                 <Textarea
                   id="proj-desc"
+                  name="description_md"
                   rows={6}
+                  aria-describedby="proj-desc-help"
                   value={editingProject.description_md || ""}
                   onChange={(e) =>
                     setEditingProject({ ...editingProject, description_md: e.target.value })
                   }
-                  placeholder="### Problem&#10;Describe the challenge and context...&#10;&#10;### Architecture&#10;Explain the tech choices..."
+                  placeholder="Start with a short overview…"
                 />
+                <p id="proj-desc-help" className="mt-2 text-sm text-text-muted">
+                  Add Markdown headings like “How It Works” to break up the overview.
+                </p>
               </div>
 
               {/* Toggles */}

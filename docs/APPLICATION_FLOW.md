@@ -55,6 +55,10 @@ If the API is down or asleep, the CDN keeps serving the last good page.
 
 ## 4. Admin: content update → live site (zero-touch)
 
+Open **Admin → Profile → About & Quick Facts** to edit the About title, subtitle, Markdown story, career start date, and custom facts. Edit location, public email, and availability under **Primary Identity**. **Save Changes** saves the profile and revalidates `site` and `home`.
+
+Open **Admin → Projects** to edit each case study. Upload or paste a Cloudinary URL for the cover screenshot. For additional screenshots, upload images in **Media Library**, then add their URLs and descriptions in the project's gallery. The editor's Markdown, highlights, tech stack, and optional fields appear on that project's public page after a published project is saved.
+
 ```mermaid
 sequenceDiagram
   participant A as Admin (browser)

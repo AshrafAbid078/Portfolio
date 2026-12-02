@@ -1486,6 +1486,10 @@ export interface components {
             tagline?: string | null;
             /** Short Bio */
             short_bio?: string | null;
+            /** About Title */
+            about_title?: string | null;
+            /** About Intro */
+            about_intro?: string | null;
             /** About Md */
             about_md?: string | null;
             /** Location */
@@ -1530,6 +1534,10 @@ export interface components {
             tagline?: string | null;
             /** Short Bio */
             short_bio?: string | null;
+            /** About Title */
+            about_title?: string | null;
+            /** About Intro */
+            about_intro?: string | null;
             /** About Md */
             about_md?: string | null;
             /** Location */

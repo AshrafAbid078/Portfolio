@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Save, Loader2, Upload, FileText, CheckCircle2, AlertCircle } from "lucide-react";
+import { Save, Loader2, Upload, FileText, Plus } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea, Label } from "@/components/ui/form";
@@ -45,7 +45,7 @@ export default function AdminProfilePage() {
         viewOnSiteUrl: "/#about",
       });
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       toast({
         title: "Failed to save profile",
         description: err.message || "An unexpected error occurred.",
@@ -232,8 +232,7 @@ export default function AdminProfilePage() {
                 id="public_email"
                 type="email"
                 value={formData.public_email || ""}
-                onChange={(e) => setFormData({ ...formData, public_email: e.target.value })}
-                required
+                onChange={(e) => setFormData({ ...formData, public_email: e.target.value || null })}
               />
             </div>
           </div>
@@ -303,10 +302,10 @@ export default function AdminProfilePage() {
           </div>
         </div>
 
-        {/* Bio & Story */}
+        {/* Hero bio */}
         <div className="rounded-card border border-border bg-surface p-6 space-y-4">
           <h3 className="font-bold text-sm text-text uppercase tracking-wider font-mono">
-            {"// Bio & Markdown Story"}
+            {"// Hero Bio"}
           </h3>
 
           <div>
@@ -320,17 +319,119 @@ export default function AdminProfilePage() {
             />
           </div>
 
+        </div>
+
+        <section aria-labelledby="about-editor-title" className="rounded-card border border-border bg-surface p-5 sm:p-6 space-y-5">
           <div>
-            <Label htmlFor="about_md">Detailed About Me (Markdown)</Label>
-            <Textarea
-              id="about_md"
-              rows={8}
-              value={formData.about_md || ""}
-              onChange={(e) => setFormData({ ...formData, about_md: e.target.value })}
-              placeholder="Your full engineering story, background, and philosophy..."
+            <h3 id="about-editor-title" className="text-base font-semibold text-text">About &amp; Quick Facts</h3>
+            <p className="mt-1 text-sm text-text-muted">Controls the About Me section on the homepage.</p>
+          </div>
+          <div>
+            <Label htmlFor="about_title">About title</Label>
+            <Input
+              id="about_title"
+              name="about_title"
+              maxLength={120}
+              value={formData.about_title ?? ""}
+              onChange={(event) => setFormData({ ...formData, about_title: event.target.value || null })}
+              placeholder="Engineering Background & Focus"
             />
           </div>
-        </div>
+          <div>
+            <Label htmlFor="about_intro">About subtitle</Label>
+            <Textarea
+              id="about_intro"
+              name="about_intro"
+              rows={2}
+              maxLength={280}
+              value={formData.about_intro ?? ""}
+              onChange={(event) => setFormData({ ...formData, about_intro: event.target.value || null })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="about_md">About story (Markdown)</Label>
+            <Textarea
+              id="about_md"
+              name="about_md"
+              rows={8}
+              value={formData.about_md || ""}
+              onChange={(e) => setFormData({ ...formData, about_md: e.target.value || null })}
+              placeholder="Write about your background and what you work on…"
+            />
+          </div>
+          <div>
+            <Label htmlFor="started_career_on">Career start date</Label>
+            <Input
+              id="started_career_on"
+              name="started_career_on"
+              type="date"
+              className="max-w-xs"
+              aria-describedby="career-date-help"
+              value={formData.started_career_on ?? ""}
+              onChange={(event) => setFormData({ ...formData, started_career_on: event.target.value || null })}
+            />
+            <p id="career-date-help" className="mt-2 text-sm text-text-muted">The site calculates your experience from this date.</p>
+          </div>
+          <fieldset className="space-y-3 border-t border-border pt-3">
+            <legend className="pr-3 text-sm font-medium text-text">Quick facts</legend>
+            <p className="text-sm text-text-muted">
+              Add your own facts, such as education, specialization, or timezone. Location and availability come from Primary Identity.
+            </p>
+            {(formData.quick_facts ?? []).map((fact, index) => (
+              <div key={index} className="grid gap-3 rounded-card border border-border p-3 sm:grid-cols-2">
+                {(["label", "value"] as const).map((field) => (
+                  <div key={field}>
+                    <Label htmlFor={`about-fact-${index}-${field}`}>
+                      Fact {field} {index + 1}
+                    </Label>
+                    <Input
+                      id={`about-fact-${index}-${field}`}
+                      name={`quick_facts[${index}].${field}`}
+                      required
+                      maxLength={field === "label" ? 60 : 120}
+                      autoComplete="off"
+                      value={fact[field]}
+                      onChange={(event) => {
+                        const text = event.target.value;
+                        setFormData((current) => ({
+                          ...current,
+                          quick_facts: current.quick_facts?.map((item, itemIndex) =>
+                            itemIndex === index ? { ...item, [field]: text } : item,
+                          ),
+                        }));
+                      }}
+                    />
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-fit"
+                  onClick={() =>
+                    setFormData((current) => ({
+                      ...current,
+                      quick_facts: current.quick_facts?.filter((_, itemIndex) => itemIndex !== index),
+                    }))
+                  }
+                >
+                  Remove fact {index + 1}
+                </Button>
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() =>
+                setFormData((current) => ({
+                  ...current,
+                  quick_facts: [...(current.quick_facts ?? []), { label: "", value: "" }],
+                }))
+              }
+            >
+              <Plus className="size-4" aria-hidden="true" /> Add fact
+            </Button>
+          </fieldset>
+        </section>
       </form>
     </AdminShell>
   );

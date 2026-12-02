@@ -14,6 +14,8 @@ class ProfileBase(BaseModel):
     headline: str = Field(..., max_length=160)
     tagline: str | None = Field(None, max_length=280)
     short_bio: str | None = None
+    about_title: str | None = Field(None, max_length=120)
+    about_intro: str | None = Field(None, max_length=280)
     about_md: str | None = None
     location: str | None = Field(None, max_length=120)
     public_email: EmailStr | None = None

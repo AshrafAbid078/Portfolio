@@ -44,6 +44,8 @@ erDiagram
 | headline | varchar(160) NOT NULL | e.g. "Full-Stack Developer & AI/ML Engineer" |
 | tagline | varchar(280) NULL | |
 | short_bio | text NULL | hero/meta description source |
+| about_title | varchar(120) NULL | About section heading |
+| about_intro | varchar(280) NULL | About section subtitle |
 | about_md | text NULL | Markdown |
 | location | varchar(120) NULL | |
 | public_email | varchar(255) NULL | |

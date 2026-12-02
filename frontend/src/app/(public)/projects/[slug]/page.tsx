@@ -1,322 +1,454 @@
-import React from "react";
-import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Metadata } from "next";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
-  ExternalLink,
+  Check,
   Code2,
-  Calendar,
-  Layers,
-  Sparkles,
-  CheckCircle,
+  ExternalLink,
+  Maximize2,
+  Play,
 } from "lucide-react";
-import { serverFetch, ApiError } from "@/lib/api/server";
-import { Button } from "@/components/ui/button";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { Badge } from "@/components/ui/badge";
 import { Chip } from "@/components/ui/chip";
-import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { DemoFrame } from "@/components/demos/demo-frame";
+import { ApiError, serverFetch } from "@/lib/api/server";
+import type { components } from "@/lib/api/types.gen";
 
-interface ProjectDetailData {
-  id: string;
-  slug: string;
-  title: string;
-  summary: string;
-  category?: string;
-  status: string;
-  tech_stack: string[];
-  cover_image_url?: string | null;
-  live_url?: string | null;
-  repo_url?: string | null;
-  featured: boolean;
-  body_md?: string | null;
-  highlights?: string[];
-  metrics?: { label: string; value: string }[];
-  gallery?: string[];
+type Project = components["schemas"]["ProjectOut"];
+type ProjectDetail = Project & {
   prev_slug?: string | null;
   next_slug?: string | null;
-  linked_demo?: any | null;
-}
+  linked_demo?: components["schemas"]["MLDemoOut"] | null;
+};
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+const categoryLabels: Record<Project["category"], string> = {
+  web: "Web App",
+  fullstack: "Full-Stack",
+  ml: "Machine Learning",
+  dl: "Deep Learning",
+  other: "Other",
+};
+
+const statusLabels: Record<Project["status"], string> = {
+  live: "Live",
+  in_progress: "In Progress",
+  archived: "Archived",
+};
+
+const actionLink =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-chip border px-4 text-sm font-semibold transition-colors";
+const primaryAction =
+  actionLink +
+  " border-transparent bg-[color-mix(in_srgb,var(--accent),var(--text)_18%)] text-accent-fg hover:bg-[color-mix(in_srgb,var(--accent),var(--text)_27%)] dark:bg-accent dark:hover:bg-[color-mix(in_srgb,var(--accent),var(--bg)_12%)]";
+const secondaryAction =
+  actionLink +
+  " border-border bg-surface text-text hover:bg-bg-subtle hover:border-text-muted";
+const heading = "text-2xl font-bold tracking-tight text-text sm:text-3xl";
+const dateFormat = new Intl.DateTimeFormat("en", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function getProject(slug: string) {
+  return serverFetch<ProjectDetail>(`/public/projects/${slug}`, {
+    tags: [`project:${slug}`],
+    revalidate: 86400,
+    maxRetries: 2,
+  });
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
   try {
-    const project = await serverFetch<ProjectDetailData>(`/public/projects/${slug}`, {
-      tags: [`project:${slug}`],
-      revalidate: 86400,
-    });
+    const project = await getProject(slug);
     return {
       title: `${project.title} | Case Study`,
       description: project.summary,
     };
   } catch {
-    return {
-      title: "Project Case Study | Portfolio",
-    };
+    return { title: "Project Case Study | Portfolio" };
   }
 }
 
 export async function generateStaticParams() {
   try {
-    const res = await serverFetch<any>("/public/projects");
-    const projects = Array.isArray(res) ? res : (res?.items || []);
-    return projects.map((p: any) => ({ slug: p.slug }));
+    const projects =
+      await serverFetch<
+        components["schemas"]["PaginatedResponse_ProjectCard_"]
+      >("/public/projects");
+    return projects.items.map(({ slug }) => ({ slug }));
   } catch {
     return [];
   }
 }
 
+function ProjectScreenshot({
+  src,
+  alt,
+  cover = false,
+}: {
+  src: string;
+  alt: string;
+  cover?: boolean;
+}) {
+  return (
+    <a
+      href={src}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`View full-size image: ${alt}`}
+      className="group relative block aspect-[16/10] overflow-hidden rounded-card border border-border bg-bg-subtle"
+    >
+      {/* The project API supplies the image URL, including dashboard uploads. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        width={1280}
+        height={800}
+        loading={cover ? "eager" : "lazy"}
+        fetchPriority={cover ? "high" : undefined}
+        decoding="async"
+        className="h-full w-full object-contain"
+      />
+      <span className="absolute bottom-2 right-2 rounded-chip border border-border bg-surface p-2 text-text transition-colors group-hover:bg-bg-subtle sm:bottom-3 sm:right-3">
+        <Maximize2 className="size-4" aria-hidden="true" />
+      </span>
+    </a>
+  );
+}
+
 export default async function ProjectDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  let project: ProjectDetailData | null = null;
-
+  let project: ProjectDetail;
   try {
-    project = await serverFetch<ProjectDetailData>(`/public/projects/${slug}`, {
-      tags: [`project:${slug}`],
-      revalidate: 86400,
-      maxRetries: 2,
-    });
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) {
-      notFound();
+    project = await getProject(slug);
+  } catch (error) {
+    if (!(error instanceof ApiError && error.status === 404)) {
+      console.error("Failed to fetch project detail:", error);
     }
-    console.error(`Failed to fetch project detail for slug ${slug}:`, err);
     notFound();
   }
 
-  if (!project) {
-    notFound();
-  }
-
-  const chips: string[] = Array.isArray(project.tech_stack)
-    ? project.tech_stack
-    : typeof project.tech_stack === "string"
-    ? (project.tech_stack as string).split(" ").filter(Boolean)
-    : [];
-
+  const {
+    title,
+    summary,
+    status,
+    category,
+    role,
+    started_on: started,
+    ended_on: ended,
+    live_url: liveUrl,
+    repo_url: repoUrl,
+    cover_image_url: coverUrl,
+    gallery = [],
+    tech_stack: techStack = [],
+    highlights = [],
+    metrics = [],
+    linked_demo: demo,
+    prev_slug: previous,
+    next_slug: next,
+  } = project;
+  const description = project.description_md?.trim();
+  const demoEmbed = demo?.embed_url;
+  const demoLink = demoEmbed ? "#project-demo" : demo?.external_url;
+  const sourceLabel =
+    repoUrl && /^https?:\/\/(?:www\.)?github\.com\//i.test(repoUrl)
+      ? "GitHub"
+      : "Source Code";
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: project.title,
-    description: project.summary,
-    applicationCategory: project.category || "DeveloperApplication",
-    operatingSystem: "Web",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
-    author: {
-      "@type": "Person",
-      name: "Ashraf Abid",
-    },
+    name: title,
+    description: summary,
+    applicationCategory: categoryLabels[category],
+    ...(liveUrl && { url: liveUrl }),
+    ...(coverUrl && { image: coverUrl }),
   };
 
   return (
-    <article className="py-8 sm:py-16 lg:py-20">
+    <article className="mx-auto max-w-container px-4 pb-12 pt-7 sm:px-6 sm:pb-20 sm:pt-10">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
-      <div className="mx-auto max-w-container px-4 sm:px-6 space-y-8 sm:space-y-12">
-        {/* Navigation Back Link */}
-        <div>
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-text-muted hover:text-accent transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            BACK TO ALL PROJECTS
-          </Link>
-        </div>
+      <Link
+        href="/projects"
+        className="inline-flex min-h-10 items-center gap-2 rounded-chip text-sm font-medium text-text-muted transition-colors hover:text-text"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        All Projects
+      </Link>
 
-        {/* Header Block */}
-        <div className="space-y-4 max-w-3xl">
+      <header
+        className={`mt-5 grid items-center gap-7 print:block sm:mt-7 sm:gap-10 ${
+          coverUrl ? "md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : ""
+        }`}
+      >
+        <div className="min-w-0 max-w-prose">
           <div className="flex flex-wrap items-center gap-2">
-            {project.category && (
-              <Badge variant="neutral">
-                {project.category.toUpperCase()}
-              </Badge>
-            )}
-            {project.status === "live" ? (
-              <Badge variant="live" dot>Live Production</Badge>
-            ) : (
-              <Badge variant="neutral">Archived / Research</Badge>
-            )}
+            <Badge variant="neutral">{categoryLabels[category]}</Badge>
+            <Badge variant={status} dot className="text-text">
+              {statusLabels[status]}
+            </Badge>
           </div>
-
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-text leading-[1.12] break-words">
-            {project.title}
+          <h1 className="mt-3 break-words text-balance text-4xl font-bold leading-[1.05] tracking-tight text-text sm:text-5xl lg:text-6xl">
+            {title}
           </h1>
-
-          <p className="text-base sm:text-lg lg:text-xl text-text-muted leading-relaxed font-normal">
-            {project.summary}
+          <p className="mt-4 break-words text-pretty text-base leading-relaxed text-text-muted sm:text-lg">
+            {summary}
           </p>
 
-          {/* Action links */}
-          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-3">
-            {project.live_url && (
-              <a href={project.live_url} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
-                <Button variant="primary" size="md" className="w-full sm:w-auto">
-                  <ExternalLink className="w-4 h-4 mr-2" />
-                  Live Application
-                </Button>
-              </a>
-            )}
+          {(role || started || ended) && (
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 break-words text-sm text-text-muted">
+              {role && <span className="min-w-0">{role}</span>}
+              {(started || ended) && (
+                <span>
+                  {started && (
+                    <time dateTime={started}>
+                      {dateFormat.format(new Date(started))}
+                    </time>
+                  )}
+                  {started && ended && " – "}
+                  {ended && (
+                    <time dateTime={ended}>
+                      {dateFormat.format(new Date(ended))}
+                    </time>
+                  )}
+                </span>
+              )}
+            </div>
+          )}
 
-            {project.repo_url && (
-              <a href={project.repo_url} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
-                <Button variant="secondary" size="md" className="w-full sm:w-auto">
-                  <Code2 className="w-4 h-4 mr-2" />
-                  Source Code
-                </Button>
-              </a>
-            )}
-          </div>
+          {(liveUrl || repoUrl || demoLink) && (
+            <div className="mt-5 flex flex-wrap gap-2 sm:gap-3">
+              {liveUrl && (
+                <a
+                  href={liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={primaryAction}
+                >
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                  Live Demo
+                </a>
+              )}
+              {repoUrl && (
+                <a
+                  href={repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={secondaryAction}
+                >
+                  <Code2 className="size-4" aria-hidden="true" />
+                  {sourceLabel}
+                </a>
+              )}
+              {demoLink && demoLink !== liveUrl && (
+                <a
+                  href={demoLink}
+                  target={demoEmbed ? undefined : "_blank"}
+                  rel={demoEmbed ? undefined : "noopener noreferrer"}
+                  className={secondaryAction}
+                >
+                  <Play className="size-4" aria-hidden="true" />
+                  Interactive Demo
+                </a>
+              )}
+            </div>
+          )}
+
+          {techStack.length > 0 && (
+            <ul aria-label="Tech stack" className="mt-5 flex flex-wrap gap-2">
+              {techStack.map((tech, index) => (
+                <li key={index} className="min-w-0 max-w-full break-words">
+                  <Chip className="max-w-full [overflow-wrap:anywhere]">
+                    {tech}
+                  </Chip>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
-        {/* Metrics Grid (Highlights & Quantifiable Performance) */}
-        {project.metrics && project.metrics.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            {project.metrics.map((metric, idx) => (
-              <SpotlightCard key={idx} className="p-4 sm:p-5 text-center">
-                <span className="block font-mono text-xl sm:text-3xl font-extrabold text-accent break-words">
-                  {metric.value}
-                </span>
-                <span className="block text-[11px] sm:text-xs font-mono uppercase tracking-wider text-text-muted mt-1 break-words">
-                  {metric.label}
-                </span>
-              </SpotlightCard>
-            ))}
-          </div>
+        {coverUrl && (
+          <ProjectScreenshot src={coverUrl} alt={`${title} screenshot`} cover />
         )}
+      </header>
 
-        {/* Cover Preview Image */}
-        {project.cover_image_url ? (
-          <div className="aspect-[16/9] rounded-card border border-border overflow-hidden bg-surface shadow-card">
-            <img
-              src={project.cover_image_url}
-              alt={project.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        ) : (
-          <div className="aspect-[16/9] rounded-card border border-border overflow-hidden bg-bg-subtle flex flex-col items-center justify-center text-text-muted font-mono text-sm p-6 text-center">
-            <div className="w-12 h-12 rounded-chip bg-accent/10 border border-accent/20 flex items-center justify-center text-accent mb-3">
-              {"</>"}
-            </div>
-            <span>[Architecture Diagram & System Topology]</span>
-          </div>
-        )}
-
-        {/* Tech Stack Chips Strip */}
-        {chips.length > 0 && (
-          <div className="p-6 rounded-card border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-text-muted">
-              <Layers className="w-4 h-4 text-accent" />
-              Technologies & Infrastructure
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {chips.map((tech) => (
-                <Chip key={tech}>{tech}</Chip>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Main Case Study Content & Highlights */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left Column: Markdown Case Study */}
-          <div className="lg:col-span-8 rounded-card border border-border bg-surface p-5 sm:p-8 lg:p-10 space-y-6 shadow-card min-w-0">
-            <h2 className="text-base sm:text-xl lg:text-2xl font-bold text-text border-b border-border pb-4 font-mono break-words">
-              {"// ARCHITECTURAL OVERVIEW & IMPLEMENTATION"}
-            </h2>
-
-            {project.body_md ? (
-              <div className="prose dark:prose-invert prose-sm sm:prose-base max-w-none text-text-muted leading-relaxed space-y-4 overflow-x-hidden break-words [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_code]:break-words">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                  {project.body_md}
+      {(description || highlights.length > 0) && (
+        <div
+          className={`mt-7 grid items-start gap-7 border-t border-border pt-6 sm:mt-12 sm:gap-10 sm:pt-10 ${
+            description && highlights.length > 0
+              ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+              : ""
+          }`}
+        >
+          {description && (
+            <section
+              aria-labelledby="project-overview"
+              className="min-w-0 max-w-prose"
+            >
+              <h2 id="project-overview" className={heading}>
+                Overview
+              </h2>
+              <div className="markdown-copy mt-4 break-words text-base text-text-muted">
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  skipHtml
+                  components={{
+                    h1: "h3",
+                    h2: "h3",
+                    table: ({ children }) => (
+                      <div className="overflow-x-auto">
+                        <table>{children}</table>
+                      </div>
+                    ),
+                  }}
+                >
+                  {description}
                 </ReactMarkdown>
               </div>
-            ) : (
-              <p className="text-text-muted text-sm leading-relaxed">
-                Detailed architecture specifications and engineering case studies are being drafted. Explore the repository source code above for full technical implementation details.
-              </p>
-            )}
-          </div>
+            </section>
+          )}
+          {highlights.length > 0 && (
+            <section
+              aria-labelledby="project-features"
+              className="max-w-prose rounded-card border border-border bg-surface p-5 sm:p-6"
+            >
+              <h2
+                id="project-features"
+                className="text-xl font-semibold tracking-tight text-text"
+              >
+                Key Features
+              </h2>
+              <ul className="mt-4 space-y-3">
+                {highlights.map((highlight, index) => (
+                  <li
+                    key={index}
+                    className="flex items-start gap-3 text-sm leading-relaxed text-text-muted sm:text-base"
+                  >
+                    <Check
+                      className="mt-0.5 size-5 shrink-0 text-accent"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 break-words">{highlight}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
 
-          {/* Right Column: Highlights & Linked Demo */}
-          <div className="lg:col-span-4 space-y-6">
-            {project.highlights && project.highlights.length > 0 && (
-              <SpotlightCard className="p-6">
-                <h3 className="font-mono text-xs uppercase tracking-wider font-bold text-text mb-4 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-accent" />
-                  Key Highlights
-                </h3>
-                <ul className="space-y-3">
-                  {project.highlights.map((highlight, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-xs text-text-muted leading-relaxed">
-                      <CheckCircle className="w-4 h-4 text-success shrink-0 mt-0.5" />
-                      <span>{highlight}</span>
-                    </li>
-                  ))}
-                </ul>
-              </SpotlightCard>
-            )}
-
-            {/* Linked Live Demo */}
-            {project.linked_demo && (
-              <div className="space-y-3">
-                <h3 className="font-mono text-xs uppercase tracking-wider font-bold text-text-muted">
-                  {"// INTERACTIVE DEMO PREVIEW"}
-                </h3>
-                <DemoFrame
-                  title={project.linked_demo.title}
-                  embedUrl={project.linked_demo.embed_url || ""}
-                  externalUrl={project.linked_demo.external_url}
-                  sourceUrl={project.linked_demo.source_url}
-                  provider={project.linked_demo.provider}
-                />
+      {metrics.length > 0 && (
+        <section aria-labelledby="project-metrics" className="mt-10 sm:mt-14">
+          <h2 id="project-metrics" className={heading}>
+            Results
+          </h2>
+          <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {metrics.map((metric, index) => (
+              <div
+                key={index}
+                className="min-w-0 rounded-card border border-border bg-surface p-4"
+              >
+                <dt className="break-words text-sm font-medium text-text-muted">
+                  {metric.label}
+                </dt>
+                <dd className="mt-1 break-words text-xl font-bold tabular-nums text-text">
+                  {metric.value}
+                </dd>
+                {metric.note && (
+                  <dd className="mt-2 break-words text-sm text-text-muted">
+                    {metric.note}
+                  </dd>
+                )}
               </div>
-            )}
+            ))}
+          </dl>
+        </section>
+      )}
+
+      {gallery.length > 0 && (
+        <section
+          aria-labelledby="project-screenshots"
+          className="mt-10 sm:mt-14"
+        >
+          <h2 id="project-screenshots" className={heading}>
+            Screenshots
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {gallery.map((image, index) => (
+              <ProjectScreenshot
+                key={index}
+                src={image.url}
+                alt={image.alt || `${title} screenshot ${index + 1}`}
+              />
+            ))}
           </div>
-        </div>
+        </section>
+      )}
 
-        {/* Prev / Next Project Footer Navigation */}
-        <div className="pt-8 border-t border-border flex flex-wrap items-center justify-between gap-4">
-          {project.prev_slug ? (
-            <Link
-              href={`/projects/${project.prev_slug}`}
-              className="inline-flex items-center gap-2 text-xs font-mono text-text-muted hover:text-accent transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              PREVIOUS PROJECT
-            </Link>
-          ) : (
-            <span />
-          )}
+      {demo && demoEmbed && (
+        <section
+          id="project-demo"
+          aria-labelledby="project-demo-title"
+          className="mt-10 max-w-prose scroll-mt-24 sm:mt-14"
+        >
+          <h2 id="project-demo-title" className={heading}>
+            Interactive Demo
+          </h2>
+          <div className="mt-4">
+            <DemoFrame
+              title={demo.title}
+              embedUrl={demoEmbed}
+              externalUrl={demo.external_url}
+              sourceUrl={demo.source_url}
+              thumbnailUrl={demo.thumbnail_url}
+              provider={demo.provider}
+            />
+          </div>
+        </section>
+      )}
 
-          {project.next_slug ? (
+      {(previous || next) && (
+        <nav
+          aria-label="More projects"
+          className="mt-10 flex flex-wrap justify-between gap-3 border-t border-border pt-4 sm:mt-14"
+        >
+          {previous && (
             <Link
-              href={`/projects/${project.next_slug}`}
-              className="inline-flex items-center gap-2 text-xs font-mono text-text-muted hover:text-accent transition-colors"
+              href={`/projects/${previous}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-chip text-sm font-medium text-text-muted hover:text-text"
             >
-              NEXT PROJECT
-              <ArrowRight className="w-4 h-4" />
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              Previous Project
             </Link>
-          ) : (
-            <span />
           )}
-        </div>
-      </div>
+          {next && (
+            <Link
+              href={`/projects/${next}`}
+              className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-chip text-sm font-medium text-text-muted hover:text-text"
+            >
+              Next Project
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          )}
+        </nav>
+      )}
     </article>
   );
 }

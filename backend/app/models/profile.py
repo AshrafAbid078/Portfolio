@@ -22,6 +22,8 @@ class Profile(Base):
     headline: Mapped[str] = mapped_column(String(160), nullable=False)
     tagline: Mapped[str | None] = mapped_column(String(280), nullable=True)
     short_bio: Mapped[str | None] = mapped_column(Text, nullable=True)
+    about_title: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    about_intro: Mapped[str | None] = mapped_column(String(280), nullable=True)
     about_md: Mapped[str | None] = mapped_column(Text, nullable=True)
     location: Mapped[str | None] = mapped_column(String(120), nullable=True)
     public_email: Mapped[str | None] = mapped_column(String(255), nullable=True)

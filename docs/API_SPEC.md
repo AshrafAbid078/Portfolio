@@ -77,6 +77,8 @@ All list endpoints support `?q=` (search) and pagination where relevant. All wri
 | Media | `POST /admin/media/image` (multipart `file`, optional `alt`) · `POST /admin/media/resume` (multipart `file`, PDF) · `GET /admin/media?kind=` · `DELETE /admin/media/{id}` |
 | Tools | `POST /admin/tools/check-links` (runs HEAD/GET with timeout, stores `projects.link_status`) · `GET /admin/tools/export` (JSON download) · `POST /admin/tools/revalidate-all` |
 
+The Profile resource accepts nullable `about_title` (up to 120 characters) and `about_intro` (up to 280 characters), along with `about_md`, `started_career_on`, and `quick_facts`. These fields are returned by `GET /public/home` in `profile`.
+
 ### 5.1 Media constraints
 - Images: JPG/PNG/WebP/AVIF, ≤ 5 MB, MIME sniffed from content (not just extension), max 6000 px side.
 - Resume: `application/pdf`, ≤ 10 MB; success replaces `profile.resume_url`/`resume_public_id` and deletes the previous Cloudinary resume asset.

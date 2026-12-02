@@ -115,6 +115,68 @@
   }
 }
 
+@layer components {
+  .markdown-copy {
+    @apply leading-[1.7];
+  }
+
+  .markdown-copy > * + * {
+    @apply mt-4;
+  }
+
+  .markdown-copy :is(h3, h4, h5, h6) {
+    @apply mt-7 text-pretty font-semibold tracking-tight text-text;
+  }
+
+  .markdown-copy h3 {
+    @apply text-xl;
+  }
+
+  .markdown-copy > :first-child {
+    @apply mt-0;
+  }
+
+  .markdown-copy ul {
+    @apply list-disc space-y-1 pl-5;
+  }
+
+  .markdown-copy ol {
+    @apply list-decimal space-y-1 pl-5;
+  }
+
+  .markdown-copy :is(strong, th) {
+    @apply font-semibold text-text;
+  }
+
+  .markdown-copy a {
+    @apply text-text underline decoration-accent underline-offset-4 hover:text-accent;
+  }
+
+  .markdown-copy blockquote {
+    @apply border-l border-border pl-4;
+  }
+
+  .markdown-copy code {
+    @apply rounded bg-bg-subtle px-1 py-0.5 font-mono text-sm text-text;
+  }
+
+  .markdown-copy pre {
+    @apply overflow-x-auto rounded-chip border border-border bg-bg-subtle p-4;
+  }
+
+  .markdown-copy pre code {
+    @apply p-0;
+  }
+
+  .markdown-copy table {
+    @apply w-full text-left text-sm;
+  }
+
+  .markdown-copy :is(th, td) {
+    @apply border-b border-border px-3 py-2;
+  }
+}
+
 @keyframes orbit-spin {
   from {
     transform: rotate(0deg);
